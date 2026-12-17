@@ -130,13 +130,6 @@
   padding: 14px;
 }
 
-@media (max-width: 899px) {
-  .chat-wrapper--kiosk .chat-messages {
-    flex: none;
-    height: 300px;
-  }
-}
-
 .chat-message {
   display: flex;
   align-items: flex-end;
@@ -196,17 +189,6 @@
 }
 
 .chat-message--user .bubble p { color: #FFFFFF; }
-
-.bubble__time {
-  display: block;
-  font-size: 10px;
-  margin-top: 4px;
-  opacity: 0.5;
-  color: var(--text-muted);
-  text-align: right;
-}
-
-.chat-message--user .bubble__time { color: rgba(255, 255, 255, 0.78); }
 
 /* FICHA MINIMALISTA CON BOTELLA REAL DE PINOL */
 .bot-product-card {
@@ -409,13 +391,6 @@
   border-color: var(--pinol-forest);
 }
 
-.chat-disclaimer {
-  font-size: 10.5px;
-  color: var(--gray-400);
-  text-align: center;
-  margin-top: 7px;
-}
-
 /* VOICE OVERLAY */
 .voice-overlay {
   position: fixed;
@@ -536,4 +511,119 @@
   .chat-hero__meta {
     align-items: center;
   }
+}
+
+/* EXHIBIDOR: ROBOT GRANDE EN REPOSO, COMPACTO AL CONVERSAR
+   Los dos estados usan posiciones absolutas con las mismas propiedades para poder animarlas. */
+.chat-wrapper--kiosk {
+  --hero-meta-height: 76px;
+  --hero-ease: 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.chat-wrapper--kiosk .chat-hero {
+  position: relative;
+  display: block;
+  height: 50%;
+  transition: height var(--hero-ease);
+}
+
+.chat-wrapper--kiosk .bot-orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% - var(--hero-meta-height));
+  background: radial-gradient(closest-side, #FFFFFF 72%, rgba(255, 255, 255, 0));
+  transition: left var(--hero-ease), width var(--hero-ease), height var(--hero-ease);
+}
+
+/* El video trae fondo blanco: se difuminan sus bordes para que no se note el recorte */
+.chat-wrapper--kiosk .bot-glow { display: none; }
+
+.chat-wrapper--kiosk .bot-video {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  mask-image:
+    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+
+.chat-wrapper--kiosk .chat-hero__meta {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--hero-meta-height);
+  justify-content: center;
+  align-items: flex-start;
+  text-align: left;
+  transition: left var(--hero-ease), width var(--hero-ease), height var(--hero-ease);
+}
+
+.chat-wrapper--kiosk .chat-hero__logo,
+.chat-wrapper--kiosk .chat-hero__subtitle {
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: left var(--hero-ease), transform var(--hero-ease), height var(--hero-ease);
+}
+
+.chat-wrapper--kiosk .chat-hero__logo { height: 48px; }
+
+.chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero { height: 64px; }
+
+.chat-wrapper--kiosk.chat-wrapper--engaged .bot-orb {
+  left: max(0px, calc(50% - 170px));
+  width: 68px;
+  height: 100%;
+}
+
+.chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero__meta {
+  left: max(78px, calc(50% - 92px));
+  width: calc(100% - max(78px, calc(50% - 92px)));
+  height: 100%;
+}
+
+.chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero__logo,
+.chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero__subtitle {
+  left: 0;
+  transform: none;
+}
+
+.chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero__logo { height: 36px; }
+
+/* Sugerencias en una sola fila deslizable: no le quitan espacio a la respuesta */
+.chat-wrapper--kiosk .chat-quick {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  overflow-x: auto;
+  padding: 10px 16px;
+  border-top: 1px solid var(--gray-200);
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+
+.chat-wrapper--kiosk .chat-quick::-webkit-scrollbar { display: none; }
+
+.chat-wrapper--kiosk .quick-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* En vertical la página se desplaza: altura fija para que nada salte al encogerse el robot */
+@media (max-width: 899px) {
+  .chat-wrapper--kiosk {
+    height: clamp(480px, calc(100dvh - 28px), 720px);
+  }
+  .chat-wrapper--kiosk .chat-messages {
+    flex: 1;
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-wrapper--kiosk { --hero-ease: 0s; }
 }

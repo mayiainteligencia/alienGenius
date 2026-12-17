@@ -12,6 +12,7 @@ Maqueta web para una tablet en un exhibidor de tienda. El visitante toca un espa
 | Asistente por texto | Real, con reglas fijas y sin IA | `pinolAdvisorEngine.js`: busca palabras clave y devuelve respuestas escritas a mano |
 | Alertas de seguridad | Reales, con reglas fijas; textos sin validar por la marca | `safetyRules.js`, se evalúa antes que cualquier recomendación |
 | Modo voz (`es-MX`) | Real; depende del navegador | Web Speech API |
+| Vista de teléfono | Real | La misma dirección, en tamaño de teléfono, muestra solo el asistente |
 | Código QR y vista móvil | Real | El QR se genera en el navegador y abre `?modo=movil&uso=<id>` en la misma dirección |
 | Reinicio por inactividad | Real | `sessionTimer.js` y `useCampaignState.js` |
 | Backend con Gemini | Existe, pero **el frontend no lo llama** | `backend/` |
@@ -26,7 +27,7 @@ No hay botón para reiniciar: la pantalla vuelve sola al inicio tras **2 minutos
 - A los 120 segundos se borra la conversación, se cierran las ventanas de tips y QR, se apaga el modo voz y el QR vuelve al tip inicial.
 - Cada toque, tecla, desplazamiento o consulta por voz reinicia la cuenta.
 - Si nadie ha usado la pantalla, no hay aviso ni reinicio.
-- La vista móvil del QR no se reinicia, porque es el teléfono del visitante.
+- En un teléfono no hay reinicio, ni en la vista del asistente ni en la del QR, porque es el equipo del visitante.
 
 Los tiempos se cambian en `frontend/src/utils/sessionTimer.js`.
 
@@ -39,7 +40,7 @@ Cada mensaje pasa primero por `frontend/src/features/chat/services/safetyRules.j
 3. **Mezcla** con cloro, amoniaco, ácidos u otros limpiadores: advierte y da la dosis solo con agua.
 4. **Uso indebido** en alimentos, agua para beber, personas o animales: advierte.
 
-Además, si un mensaje menciona a una persona o un animal junto con Pinol y no habla de limpiar, también advierte. El aviso del 911 queda siempre visible bajo el chat y, en modo voz, la alerta aparece escrita. Ante la duda, las reglas alertan. Para corregir una frase, primero agrégala a `safetyRules.test.js`.
+Además, si un mensaje menciona a una persona o un animal junto con Pinol y no habla de limpiar, también advierte. En modo voz, la alerta aparece escrita. El chat ya no muestra un aviso fijo de seguridad; antes de producción hay que definir esa leyenda (ver pendientes de `CHANGELOG_DEV.md`). Ante la duda, las reglas alertan. Para corregir una frase, primero agrégala a `safetyRules.test.js`.
 
 ## Cómo correrlo y verificarlo
 

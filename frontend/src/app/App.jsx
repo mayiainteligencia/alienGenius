@@ -3,6 +3,8 @@ import ParticlesBackground from "../components/ui/ParticlesBackground/ParticlesB
 import StandKioskExperience from "../features/stand/components/StandKioskExperience"
 import MobileTipView from "../features/stand/components/MobileTipView"
 import { useCampaignState } from "../hooks/useCampaignState"
+import { useIsPhone } from "../hooks/useIsPhone"
+import PhoneAssistantView from "../features/chat/components/PhoneAssistantView"
 import { useChat } from "../features/chat/hooks/useChat"
 import "./App.css"
 
@@ -10,6 +12,7 @@ const STAND_GREETING =
   "¡Hola! Soy **AlEn Genius** 🌿 Toca un espacio a la izquierda o pregúntame qué necesitas limpiar para darte el **Pinol** ideal y su dosis exacta."
 
 function App() {
+  const isPhone = useIsPhone()
   const recipeSyncRef = useRef(null)
   const resetChatRef = useRef(null)
 
@@ -25,6 +28,7 @@ function App() {
     isMobileQrMode,
     setIsMobileQrMode,
     sessionId,
+    isSessionActive,
     selectedSpaceId,
     selectSpace,
     activeRecipe,
@@ -33,6 +37,7 @@ function App() {
     inactivityCountdown,
     markActivity,
   } = useCampaignState({
+    isPhone,
     onInactivityReset: () => resetChatRef.current?.(),
   })
 
@@ -46,9 +51,19 @@ function App() {
         <div className="bg-grid" />
         <MobileTipView
           activeRecipe={activeRecipe}
-          onExitMobileMode={() => setIsMobileQrMode(false)}
+          onExitMobileMode={isPhone ? undefined : () => setIsMobileQrMode(false)}
           onConsultation={updateRecipeFromConsultation}
         />
+      </div>
+    )
+  }
+
+  if (isPhone) {
+    return (
+      <div className="app">
+        <div className="bg-orb bg-orb--top-left" />
+        <div className="bg-grid" />
+        <PhoneAssistantView />
       </div>
     )
   }
@@ -86,6 +101,7 @@ function App() {
         <StandKioskExperience
           key={sessionId}
           standChat={standChat}
+          isSessionActive={isSessionActive}
           selectedSpaceId={selectedSpaceId}
           onSelectSpace={selectSpace}
           onSelectCase={updateRecipeFromCase}

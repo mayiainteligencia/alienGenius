@@ -23,7 +23,7 @@ const parseInitialUrlParams = () => {
   }
 }
 
-export const useCampaignState = ({ onInactivityReset } = {}) => {
+export const useCampaignState = ({ onInactivityReset, isPhone = false } = {}) => {
   const initialUrl = useMemo(() => parseInitialUrlParams(), [])
 
   const [isMobileQrMode, setIsMobileQrMode] = useState(initialUrl.isMobileQrEntry)
@@ -37,6 +37,8 @@ export const useCampaignState = ({ onInactivityReset } = {}) => {
 
   const [activeRecipe, setActiveRecipe] = useState(() => toRecipe(initialCase))
 
+  const [isSessionActive, setIsSessionActive] = useState(false)
+
   const hasSessionRef = useRef(false)
   const lastActivityRef = useRef(Date.now())
   const onInactivityResetRef = useRef(onInactivityReset)
@@ -44,12 +46,14 @@ export const useCampaignState = ({ onInactivityReset } = {}) => {
 
   const markActivity = useCallback(() => {
     hasSessionRef.current = true
+    setIsSessionActive(true)
     lastActivityRef.current = Date.now()
     setInactivityCountdown(null)
   }, [])
 
   const resetSession = useCallback(() => {
     hasSessionRef.current = false
+    setIsSessionActive(false)
     setInactivityCountdown(null)
     setSelectedSpaceId(INITIAL_SPACE_ID)
     setActiveRecipe(toRecipe(ALL_PINOL_CASES[0]))
@@ -98,7 +102,7 @@ export const useCampaignState = ({ onInactivityReset } = {}) => {
   // Reinicio automático para el siguiente visitante. También cuenta en modo voz: si alguien
   // se va con la voz activa, el exhibidor no debe quedarse en esa pantalla.
   useEffect(() => {
-    if (isMobileQrMode || typeof window === "undefined") {
+    if (isMobileQrMode || isPhone || typeof window === "undefined") {
       setInactivityCountdown(null)
       return undefined
     }
@@ -128,12 +132,13 @@ export const useCampaignState = ({ onInactivityReset } = {}) => {
       events.forEach((evt) => window.removeEventListener(evt, handleActivity))
       clearInterval(interval)
     }
-  }, [isMobileQrMode, markActivity, resetSession])
+  }, [isMobileQrMode, isPhone, markActivity, resetSession])
 
   return {
     isMobileQrMode,
     setIsMobileQrMode,
     sessionId,
+    isSessionActive,
     selectedSpaceId,
     selectSpace,
     activeRecipe,

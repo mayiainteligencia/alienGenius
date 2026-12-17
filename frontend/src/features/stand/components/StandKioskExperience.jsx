@@ -2,7 +2,21 @@ import { useMemo, useRef, useState } from "react"
 import { PINOL_SPACES, PINOL_PRODUCTS } from "../../../data/pinolCatalog"
 import { encodeQrMatrix } from "../../../utils/qrEncoder"
 import ChatInterface from "../../chat/components/ChatInterface"
+import { useTileRotation } from "../hooks/useTileRotation"
 import "./StandKioskExperience.css"
+
+const SPACE_IDS = PINOL_SPACES.map((s) => s.id)
+const findSpace = (id) => PINOL_SPACES.find((s) => s.id === id)
+
+const TileLabel = ({ space, entering = false }) => (
+  <>
+    <div className="space-photo-card__scrim" />
+    <div className={`space-photo-card__content ${entering ? "space-photo-card__content--entering" : ""}`}>
+      <span className="space-photo-card__pill">{space.cases.length} tips</span>
+      <strong className="space-photo-card__name">{space.name}</strong>
+    </div>
+  </>
+)
 
 function QrSvg({ value, className = "stand-qr-svg" }) {
   const qr = useMemo(() => encodeQrMatrix(value), [value])
@@ -61,6 +75,7 @@ const ArrowRightIcon = () => (
 
 export default function StandKioskExperience({
   standChat,
+  isSessionActive = false,
   selectedSpaceId,
   onSelectSpace,
   onSelectCase,
@@ -69,6 +84,7 @@ export default function StandKioskExperience({
   const assistantSectionRef = useRef(null)
   const [openSpaceId, setOpenSpaceId] = useState(null)
   const [qrExpanded, setQrExpanded] = useState(false)
+  const { order, previous, turn } = useTileRotation(SPACE_IDS, isSessionActive)
 
   const openSpace = PINOL_SPACES.find((s) => s.id === openSpaceId) || null
   const activeSpaceName =
@@ -118,7 +134,9 @@ export default function StandKioskExperience({
 
           <div className="spaces-mosaic-stage">
             <div className="spaces-photo-grid">
-              {PINOL_SPACES.map((space) => {
+              {order.map((spaceId, position) => {
+                const space = findSpace(spaceId)
+                const leaving = previous[position] !== spaceId ? findSpace(previous[position]) : null
                 const isSelected = space.id === (openSpaceId || selectedSpaceId)
                 return (
                   <button
@@ -142,12 +160,13 @@ export default function StandKioskExperience({
                         loading="lazy"
                       />
                     )}
-                    <div className="space-photo-card__scrim" />
-                    <div className="space-photo-card__content">
-                      <span className="space-photo-card__pill">{space.cases.length} tips</span>
-                      <strong className="space-photo-card__name">{space.name}</strong>
-                      <span className="space-photo-card__sub">{space.subtitle}</span>
-                    </div>
+                    <TileLabel key={leaving ? turn : "label"} space={space} entering={Boolean(leaving)} />
+                    {leaving && (
+                      <div key={`leaving-${turn}`} className="space-photo-card__leaving" aria-hidden="true">
+                        <img src={leaving.image} alt="" className="space-photo-card__img" decoding="sync" />
+                        <TileLabel space={leaving} />
+                      </div>
+                    )}
                   </button>
                 )
               })}

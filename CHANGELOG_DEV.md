@@ -4,6 +4,46 @@
 
 ---
 
+## 2026-12-17 · Vista de teléfono con solo el asistente (rama: `pin1000`)
+
+- **Entregado:**
+  - La misma dirección, abierta en tamaño de teléfono, muestra solo el asistente, sin mosaico ni reinicio. El QR sigue abriendo el tip con su chat; ahí, el botón «Ver vista exhibidor» ya solo sale en pantallas grandes.
+  - Los mensajes ya no muestran la hora y los números de uso van como texto, sin recuadro.
+- **Verificado con:**
+  - `npm test` (298 de 298), `npm run build` y recorrido en Chromium con tamaños de teléfono, tablet y escritorio. Falta probar en un teléfono real.
+- **Pendientes:**
+  - [ ] Para el piloto, métrica anónima de interacciones: evento (sesión, espacio, tip, pregunta por texto o voz, QR ampliado), fecha y hora, exhibidor y un identificador de sesión al azar que cambia con cada reinicio. No guarda el texto de las preguntas ni audio. Los escaneos del QR se cuentan al abrir la página en el celular. Requiere definir dónde se guardan los datos.
+
+---
+
+## 2026-12-17 · Mosaico en movimiento y con menos texto (rama: `pin1000`)
+
+- **Entregado:**
+  - Los azulejos muestran solo el nombre del espacio y el número de tips. El subtítulo sigue en la ventana de tips.
+  - En reposo, dos parejas de azulejos cambian de lugar cada 25 segundos con un difuminado (`utils/tileRotation.js`). El QR no se mueve.
+- **Decisiones rápidas:**
+  - Con la primera interacción el movimiento se detiene, en lugar de ir más lento, para que ningún azulejo se mueva cuando alguien va a tocarlo. Se reanuda con el reinicio de los 2 minutos.
+  - No hay movimiento si el dispositivo pide reducir animaciones.
+- **Verificado con:**
+  - `npm test` (298 de 298), `npm run build` y recorrido en Chromium con reloj simulado, en horizontal y vertical.
+
+---
+
+## 2026-12-17 · Robot grande en reposo y chat más legible (rama: `pin1000`)
+
+- **Entregado:**
+  - En reposo, el robot ocupa la mitad de la sección del asistente. Con la primera interacción con el chat se encoge hacia arriba, y vuelve a crecer al reiniciarse la sesión.
+  - Las preguntas sugeridas van en una sola fila deslizable: antes le quitaban espacio a la respuesta y la cortaban.
+  - Si una respuesta no cabe, el chat la muestra desde el inicio.
+  - Se quitó el aviso fijo de seguridad bajo el chat. Las alertas dentro de las respuestas no cambian.
+- **Verificado con:**
+  - `npm test` (295 de 295) y `npm run build` sin errores.
+  - Recorrido en Chromium a 1123×638, 1280×800, 800×1280 y 375×740: reposo, foco, respuesta y reinicio.
+- **Pendientes:**
+  - [ ] Antes de producción, definir con el área legal de la marca la leyenda de prevención de riesgos: el artículo 57 del Reglamento de la Ley General de Salud en Materia de Publicidad la pide en la publicidad de productos de aseo, y el 10 regula su formato.
+
+---
+
 ## 2026-12-17 · Alertas de seguridad y llave de Gemini (rama: `pin1000`)
 
 - **Entregado:**

@@ -104,12 +104,30 @@ export default function ChatInterface({
 
   const messagesRef = useRef(null)
   const videoRef = useRef(null)
+  const [inputTouched, setInputTouched] = useState(false)
   const voiceVideoRef = useRef(null)
 
+  // Robot grande en reposo; se encoge con la primera interacción y así se queda hasta el
+  // reinicio, que vuelve a montar este componente
+  const engaged = inputTouched || typing || messages.length > 1
+
+  // Muestra el final de la charla o, si la última respuesta no cabe, su inicio.
+  // También se ajusta mientras la caja crece al encogerse el robot.
   useEffect(() => {
-    if (messagesRef.current) {
-      messagesRef.current.scrollTop = messagesRef.current.scrollHeight
+    const box = messagesRef.current
+    if (!box) return undefined
+    const showLatest = () => {
+      const last = box.lastElementChild
+      const gap = 12
+      const fits = !last || last.offsetHeight + gap <= box.clientHeight
+      box.scrollTop = fits
+        ? box.scrollHeight
+        : box.scrollTop + last.getBoundingClientRect().top - box.getBoundingClientRect().top - gap
     }
+    showLatest()
+    const observer = new ResizeObserver(showLatest)
+    observer.observe(box)
+    return () => observer.disconnect()
   }, [messages, typing])
 
   useEffect(() => {
@@ -131,7 +149,9 @@ export default function ChatInterface({
   const lastMessage = messages[messages.length - 1]
 
   return (
-    <div className={`chat-wrapper chat-wrapper--${variant}`}>
+    <div
+      className={`chat-wrapper chat-wrapper--${variant} ${engaged ? "chat-wrapper--engaged" : ""}`}
+    >
       {/* OVERLAY CONVERSACIÓN POR VOZ */}
       {voiceMode && (
         <div className="voice-overlay">
@@ -192,7 +212,7 @@ export default function ChatInterface({
         </div>
       )}
 
-      {/* CABECERA COMPACTA DEL ROBOT */}
+      {/* CABECERA DEL ROBOT: grande en reposo, compacta al conversar */}
       {showHeader && (
         <div className="chat-hero">
           <div className="bot-orb">
@@ -234,7 +254,6 @@ export default function ChatInterface({
                     safetyAlert={msg.safetyAlert}
                   />
                 )}
-                <span className="bubble__time">{msg.time}</span>
               </div>
             </div>
           ))}
@@ -271,7 +290,10 @@ export default function ChatInterface({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
-              onFocus={onInputFocus}
+              onFocus={() => {
+                setInputTouched(true)
+                onInputFocus()
+              }}
               onBlur={onInputBlur}
               placeholder={
                 listening
@@ -316,9 +338,6 @@ export default function ChatInterface({
               </svg>
             </button>
           </div>
-          <p className="chat-disclaimer">
-            Nunca mezcles limpiadores con cloro o ácidos. Si alguien lo ingiere o le cae en los ojos, llama al 911.
-          </p>
         </div>
       </div>
     </div>

@@ -1,0 +1,13 @@
+.phone-assistant {
+  position: relative;
+  z-index: 2;
+  height: 100dvh;
+  min-height: 480px;
+  padding: 12px;
+}
+
+.phone-assistant .chat-wrapper--kiosk { height: 100%; }
+
+/* Con menos de 16px, Safari en iPhone acerca la página al tocar el campo */
+.phone-assistant .chat-input,
+.chat-wrapper--mobile .chat-input { font-size: 16px; }

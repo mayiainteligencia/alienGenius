@@ -22,13 +22,16 @@ export default function MobileTipView({ activeRecipe, onExitMobileMode, onConsul
     <div className="mobile-tip-page">
       <header className="mobile-tip-header">
         <img src="/images/logo-pinol.svg" alt="Pinol" className="mobile-tip-header__logo" />
-        <button
-          type="button"
-          className="mobile-tip-header__back"
-          onClick={onExitMobileMode}
-        >
-          Ver vista exhibidor
-        </button>
+        {/* Solo en pantallas grandes: en un teléfono no hay vista de exhibidor */}
+        {onExitMobileMode && (
+          <button
+            type="button"
+            className="mobile-tip-header__back"
+            onClick={onExitMobileMode}
+          >
+            Ver vista exhibidor
+          </button>
+        )}
       </header>
 
       <section className="mobile-saved-card">
