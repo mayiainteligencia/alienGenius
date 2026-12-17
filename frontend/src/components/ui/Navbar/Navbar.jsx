@@ -1,35 +1,64 @@
-import { useState, useEffect } from "react"
 import alienHouse from "../../../assets/alienHouse.png"
 import "./Navbar.css"
 
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
+const RefreshIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M21 12a9 9 0 1 1-2.64-6.36"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M21 3v6h-6"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener("scroll", onScroll)
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-
+export default function Navbar({ onNewConsultation }) {
   return (
-    <nav className={`navbar ${scrolled ? "navbar--scrolled" : ""}`}>
-      <div className="navbar__logo">
-        <div className="navbar__logo-icon">
-          <img src={alienHouse} alt="AIEn logo" className="navbar__logo-img" />
+    <header className="navbar">
+      <div className="navbar__brand">
+        <div className="navbar__logo">
+          <div className="navbar__logo-icon">
+            <img src={alienHouse} alt="AlEn logo" className="navbar__logo-img" />
+          </div>
+          <div className="navbar__logo-copy">
+            <span className="navbar__logo-text">
+              <span className="logo-ai">Al</span>
+              <span className="logo-en">En</span>
+              <sup>®</sup>
+              <span className="logo-genius">Genius</span>
+            </span>
+          </div>
         </div>
-        <span className="navbar__logo-text">
-          <span className="logo-ai">AI</span>
-          <span className="logo-en">En</span>
-          <sup>®</sup>
-        </span>
+
+        <span className="navbar__divider" aria-hidden="true" />
+
+        <div className="navbar__pinol-lockup">
+          <img
+            src="/images/logo-pinol.svg"
+            alt="Pinol"
+            className="navbar__pinol-logo"
+          />
+          <span className="campaign-pill__gold">+1,000 USOS COTIDIANOS</span>
+        </div>
       </div>
 
-      <div className="navbar__tagline">Tu asistente de inteligencia artificial</div>
-
-      <div className="navbar__badge">
-        <span className="badge-dot" />
-        En línea
+      <div className="navbar__actions">
+        <button
+          type="button"
+          className="navbar__btn navbar__btn--primary"
+          onClick={onNewConsultation}
+        >
+          <RefreshIcon />
+          <span>Nueva consulta</span>
+        </button>
       </div>
-    </nav>
+    </header>
   )
 }

@@ -1,0 +1,838 @@
+/* ==========================================================================
+   PANTALLA DE ATRACCIÓN (REPOSO DE EXHIBIDOR / STAND · SIN SCROLL)
+   ========================================================================== */
+.attract-screen {
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 20px;
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.attract-screen__content {
+  width: 100%;
+  max-width: 900px;
+  max-height: calc(100dvh - 36px);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(22px);
+  border-radius: 20px;
+  border: 1px solid rgba(11, 93, 51, 0.12);
+  box-shadow: 0 24px 70px rgba(11, 93, 51, 0.12);
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.attract-screen__logos {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.attract-pinol-logo {
+  height: 38px;
+  width: auto;
+}
+
+.attract-logos-sep {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gray-400);
+}
+
+.attract-alen-logo {
+  height: 38px;
+  width: auto;
+}
+
+.attract-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(26px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.9px;
+  color: var(--text-main);
+  line-height: 1.06;
+}
+
+.attract-title span {
+  color: var(--pinol-forest);
+}
+
+.attract-subtitle {
+  font-size: 14.5px;
+  color: var(--text-muted);
+  max-width: 560px;
+}
+
+.attract-robot-stage {
+  position: relative;
+  width: clamp(135px, 21vh, 185px);
+  height: clamp(135px, 21vh, 185px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.attract-robot-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: relative;
+  z-index: 2;
+}
+
+.attract-robot-glow {
+  position: absolute;
+  inset: 15%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46, 204, 113, 0.25) 0%, rgba(245, 183, 0, 0.12) 55%, transparent 72%);
+  z-index: 1;
+}
+
+/* TIRA TIPO AZULEJOS SIN BORDES VERDES Y ESQUINAS SUTILES */
+.attract-spaces-strip {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
+  background: #ECEFED;
+  border-radius: 8px;
+}
+
+.attract-space-thumb {
+  position: relative;
+  height: clamp(68px, 11vh, 88px);
+  border-radius: 5px;
+  overflow: hidden;
+  border: none;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.attract-space-thumb:hover {
+  transform: scale(1.02);
+  filter: brightness(1.06);
+  z-index: 2;
+}
+
+.attract-space-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.attract-space-thumb span {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 16px 8px 6px;
+  background: linear-gradient(to top, rgba(10, 26, 18, 0.86), transparent);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.attract-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.attract-cta-main,
+.attract-cta-voice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 11px 22px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 800;
+  transition: transform 0.2s ease;
+}
+
+.attract-cta-main {
+  background: linear-gradient(135deg, var(--pinol-forest), var(--green-dark));
+  color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(11, 93, 51, 0.26);
+}
+
+.attract-cta-main:hover {
+  transform: translateY(-2px);
+}
+
+.attract-cta-voice {
+  background: var(--pinol-gold);
+  color: #13281E;
+  box-shadow: 0 8px 20px rgba(245, 183, 0, 0.32);
+}
+
+.attract-cta-voice:hover {
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   EXHIBIDOR PRINCIPAL · MOSAICO 4×3 DE AZULEJOS + CHAT (SIN SCROLL EN TABLET)
+   ========================================================================== */
+.stand-shell {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 20px 14px;
+  position: relative;
+  z-index: 2;
+  height: calc(100dvh - 58px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.stand-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.92fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.stand-spaces-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stand-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stand-section-kicker {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--pinol-gold-soft);
+  color: var(--pinol-gold-dark);
+  border: 1px solid var(--pinol-gold-border);
+}
+
+.stand-section-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(18px, 1.9vw, 23px);
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: var(--text-main);
+  line-height: 1.15;
+}
+
+/* CONTENEDOR DE MOSAICO + OVERLAY FLOTANTE */
+.spaces-mosaic-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* CUADRÍCULA 4×3 ESTILO AZULEJOS CERÁMICOS */
+.spaces-photo-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  background: #E9EDEA;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.space-photo-card {
+  position: relative;
+  height: 100%;
+  min-height: 110px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: none;
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.space-photo-card:hover {
+  transform: scale(1.018);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+  z-index: 3;
+}
+
+.space-photo-card--active {
+  box-shadow: inset 0 0 0 2px rgba(245, 183, 0, 0.9), 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+.space-photo-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.28s ease, transform 0.35s ease;
+}
+
+.space-photo-card__img--hover {
+  opacity: 0;
+}
+
+.space-photo-card:hover .space-photo-card__img--hover {
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+.space-photo-card:hover .space-photo-card__img--base {
+  transform: scale(1.04);
+}
+
+.space-photo-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(10, 22, 16, 0.88) 0%,
+    rgba(10, 22, 16, 0.34) 55%,
+    rgba(10, 22, 16, 0.05) 100%
+  );
+}
+
+.space-photo-card__content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #FFFFFF;
+}
+
+.space-photo-card__pill {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--pinol-forest);
+}
+
+.space-photo-card__name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.space-photo-card__sub {
+  font-size: 10.5px;
+  opacity: 0.9;
+  line-height: 1.22;
+  margin-top: 2px;
+}
+
+/* AZULEJO #12: QR INTEGRADO AL MOSAICO 4×3 */
+.qr-tile-card {
+  height: 100%;
+  min-height: 110px;
+  border-radius: 6px;
+  background: #FFFFFF;
+  border: none;
+  padding: 8px 9px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qr-tile-card:hover {
+  transform: scale(1.018);
+  box-shadow: 0 10px 22px rgba(11, 93, 51, 0.16);
+  z-index: 3;
+}
+
+.qr-tile-card__qr-wrap {
+  width: clamp(68px, 9.5vh, 98px);
+  height: clamp(68px, 9.5vh, 98px);
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--off-white);
+  border: 1px solid rgba(11, 93, 51, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-tile-card__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.qr-tile-card__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.18;
+}
+
+.qr-tile-card__kicker {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--pinol-forest);
+}
+
+.qr-tile-card__title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.qr-tile-card__sub {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   OVERLAY FLOTANTE DE TIPS SOBRE EL MOSAICO (SIN GENERAR SCROLL)
+   ========================================================================== */
+.tips-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(12, 34, 22, 0.56);
+  backdrop-filter: blur(6px);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeOverlay 0.2s ease both;
+}
+
+@keyframes fadeOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.tips-overlay-card {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tips-overlay-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tips-overlay-card__space {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tips-overlay-card__space img {
+  width: 52px;
+  height: 38px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.tips-overlay-card__eyebrow {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--green-dark);
+}
+
+.tips-overlay-card__head h2 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.tips-overlay-card__head h2 span {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.tips-overlay-card__close {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--gray-100);
+  color: var(--gray-800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tips-overlay-card__close:hover {
+  background: var(--green-pale);
+  color: var(--pinol-forest);
+}
+
+.tips-overlay-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+}
+
+.case-card {
+  background: var(--off-white);
+  border: 1px solid rgba(11, 93, 51, 0.12);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.case-card--active {
+  background: #FFFFFF;
+  border-color: var(--pinol-gold);
+  box-shadow: 0 6px 18px rgba(245, 183, 0, 0.18);
+}
+
+.case-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.case-card__num {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--pinol-gold-soft);
+  color: var(--pinol-gold-dark);
+  border: 1px solid var(--pinol-gold-border);
+}
+
+.case-card__prod-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #FFFFFF;
+  padding: 2px 7px 2px 4px;
+  border-radius: 99px;
+  border: 1px solid var(--gray-200);
+}
+
+.case-card__prod-mini img {
+  height: 18px;
+  width: auto;
+  object-fit: contain;
+}
+
+.case-card__prod-mini span {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pinol-forest);
+}
+
+.case-card__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.case-card__tip {
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--gray-600);
+  flex: 1;
+}
+
+.case-card__ask-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  margin-top: 2px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--pinol-forest);
+  color: #FFFFFF;
+  transition: background 0.18s ease;
+}
+
+.case-card__ask-btn:hover {
+  background: var(--green-dark);
+}
+
+/* OVERLAY QR AMPLIADO */
+.qr-expanded-card {
+  max-width: 440px;
+}
+
+.qr-expanded-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.qr-expanded-frame {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--off-white);
+  border: 1.5px dashed rgba(11, 93, 51, 0.25);
+}
+
+.qr-expanded-svg {
+  width: 210px;
+  height: 210px;
+  display: block;
+}
+
+.qr-expanded-info {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--green-pale);
+}
+
+.qr-expanded-info img {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+}
+
+.qr-expanded-info h3 {
+  font-size: 14px;
+  margin: 3px 0 2px;
+}
+
+.qr-expanded-info p {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pinol-forest);
+}
+
+/* COLUMNA DERECHA: ASISTENTE CONVERSACIONAL */
+.stand-assistant-col {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-jump-assistant-btn {
+  display: none;
+}
+
+/* ==========================================================================
+   VISTA MÓVIL LIGERA (?modo=movil DESDE ESCANEO QR)
+   ========================================================================== */
+.mobile-tip-page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px 14px 28px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobile-tip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(11, 93, 51, 0.12);
+}
+
+.mobile-tip-header__logo {
+  height: 26px;
+  width: auto;
+}
+
+.mobile-tip-header__back {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--pinol-forest);
+  background: var(--green-pale);
+  padding: 6px 11px;
+  border-radius: 99px;
+}
+
+.mobile-saved-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--pinol-gold);
+  border-radius: 14px;
+  padding: 13px 14px;
+  box-shadow: var(--shadow-md);
+}
+
+.mobile-saved-card__media {
+  width: 56px;
+  height: 74px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-saved-card__media img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.mobile-saved-card__badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--pinol-gold-soft);
+  color: var(--pinol-gold-dark);
+  margin-bottom: 4px;
+}
+
+.mobile-saved-card__body h1 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 17px;
+  color: var(--text-main);
+  margin-bottom: 3px;
+}
+
+.mobile-saved-card__body p {
+  font-size: 12.5px;
+  color: var(--gray-600);
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   BREAKPOINTS MULTI-PANTALLA (TABLET VERTICAL Y CELULAR < 900px)
+   ========================================================================== */
+@media (max-width: 899px) {
+  .attract-screen {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .attract-screen__content {
+    max-height: none;
+  }
+  .stand-shell {
+    height: auto;
+    overflow: visible;
+    padding: 14px 14px 82px;
+  }
+  .stand-layout {
+    grid-template-columns: 1fr;
+  }
+  .spaces-photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+  .space-photo-card,
+  .qr-tile-card {
+    height: 128px;
+  }
+  .tips-overlay-backdrop {
+    position: fixed;
+    border-radius: 0;
+    z-index: 250;
+  }
+  .mobile-jump-assistant-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    position: fixed;
+    right: 16px;
+    bottom: 18px;
+    z-index: 150;
+    min-height: 46px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--pinol-forest), var(--green-dark));
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 10px 28px rgba(11, 93, 51, 0.35);
+  }
+}
+
+@media (max-width: 599px) {
+  .attract-spaces-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .attract-space-thumb:nth-child(n+4) {
+    display: none;
+  }
+  .spaces-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .space-photo-card,
+  .qr-tile-card {
+    height: 118px;
+  }
+}

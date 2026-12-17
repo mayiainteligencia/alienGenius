@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap');
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -7,11 +7,22 @@
 }
 
 :root {
+  /* Universo AlEn Genius */
   --green-primary: #2ECC71;
   --green-dark: #1A9E52;
   --green-light: #A8F0C8;
   --green-pale: #E8FAF0;
   --green-mid: #52D68A;
+
+  /* Acentos Campaña Pinol 1,000 Usos */
+  --pinol-forest: #0B5D33;
+  --pinol-forest-deep: #073F22;
+  --pinol-pine: #147A44;
+  --pinol-gold: #F5B700;
+  --pinol-gold-dark: #9A6700;
+  --pinol-gold-soft: #FFF8DD;
+  --pinol-gold-border: rgba(245, 183, 0, 0.42);
+
   --white: #FFFFFF;
   --off-white: #F7FDF9;
   --gray-100: #F0F4F2;
@@ -19,15 +30,16 @@
   --gray-400: #9BB5A8;
   --gray-600: #5A7A6A;
   --gray-800: #2A3D35;
-  --text-main: #1A2E25;
-  --text-muted: #6B8F7E;
-  --shadow-sm: 0 2px 8px rgba(46,204,113,0.08);
-  --shadow-md: 0 8px 32px rgba(46,204,113,0.12);
-  --shadow-lg: 0 24px 64px rgba(46,204,113,0.18);
+  --text-main: #13281E;
+  --text-muted: #5A7D6C;
+
+  --shadow-sm: 0 2px 10px rgba(11, 93, 51, 0.07);
+  --shadow-md: 0 10px 32px rgba(11, 93, 51, 0.11);
+  --shadow-lg: 0 24px 64px rgba(11, 93, 51, 0.16);
   --radius-sm: 12px;
   --radius-md: 20px;
-  --radius-lg: 32px;
-  --radius-xl: 48px;
+  --radius-lg: 28px;
+  --radius-xl: 42px;
 }
 
 html { scroll-behavior: smooth; }
@@ -41,8 +53,8 @@ body {
 }
 
 button { font-family: inherit; cursor: pointer; border: none; outline: none; }
-input, textarea { font-family: inherit; outline: none; border: none; }
+input, textarea, select { font-family: inherit; outline: none; border: none; }
 
-::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--green-light); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: var(--green-light); border-radius: 99px; }

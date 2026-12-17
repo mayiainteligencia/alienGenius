@@ -1,95 +1,162 @@
 .navbar {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 100;
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 120;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 40px;
-  transition: all 0.3s ease;
+  gap: 14px;
+  padding: 8px 20px;
+  min-height: 56px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(11, 93, 51, 0.1);
+  box-shadow: 0 4px 18px rgba(11, 93, 51, 0.05);
 }
 
-.navbar--scrolled {
-  background: rgba(255,255,255,0.85);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(46,204,113,0.12);
-  box-shadow: 0 4px 24px rgba(46,204,113,0.08);
+.navbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .navbar__logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  cursor: pointer;
 }
 
 .navbar__logo-icon {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   background: var(--green-pale);
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(46,204,113,0.15);
+  border: 1px solid rgba(46, 204, 113, 0.25);
+}
+
+.navbar__logo-img {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
 }
 
 .navbar__logo-text {
   font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--text-main);
   letter-spacing: -0.5px;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
 }
 
 .logo-ai { color: var(--green-dark); }
-.logo-en { color: var(--text-main); }
+.logo-en { color: var(--pinol-forest); }
+.logo-genius {
+  margin-left: 5px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+}
 
 .navbar__logo-text sup {
-  font-size: 10px;
-  font-weight: 400;
+  font-size: 9px;
   color: var(--gray-400);
-  vertical-align: super;
 }
 
-.navbar__tagline {
-  font-size: 13px;
-  color: var(--text-muted);
-  font-weight: 400;
+.navbar__divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(11, 93, 51, 0.14);
 }
 
-.navbar__badge {
+.navbar__pinol-lockup {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--green-dark);
-  background: var(--green-pale);
-  padding: 6px 14px;
-  border-radius: 100px;
-  border: 1px solid rgba(46,204,113,0.2);
+  gap: 8px;
 }
 
-.badge-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--green-primary);
-  border-radius: 50%;
-  animation: pulseDot 2s ease-in-out infinite;
-}
-
-@keyframes pulseDot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.8); }
-}
-
-@media (max-width: 640px) {
-  .navbar { padding: 14px 20px; }
-  .navbar__tagline { display: none; }
-}
-
-.navbar__logo-img {
-  height: 40px;
+.navbar__pinol-logo {
+  height: 24px;
   width: auto;
-  object-fit: contain;
+  display: block;
+}
+
+.campaign-pill__gold {
+  background: var(--pinol-gold-soft);
+  color: var(--pinol-gold-dark);
+  border: 1px solid var(--pinol-gold-border);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.45px;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.navbar__btn--ghost {
+  background: var(--gray-100);
+  color: var(--pinol-forest);
+  border: 1px solid rgba(11, 93, 51, 0.12);
+}
+
+.navbar__btn--ghost:hover {
+  background: var(--green-pale);
+}
+
+.navbar__btn--primary {
+  background: linear-gradient(135deg, var(--pinol-forest), var(--green-dark));
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(11, 93, 51, 0.2);
+}
+
+.navbar__btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(11, 93, 51, 0.26);
+}
+
+@media (max-width: 720px) {
+  .navbar {
+    padding: 8px 14px;
+  }
+  .navbar__divider,
+  .campaign-pill__gold,
+  .navbar__btn--ghost {
+    display: none;
+  }
+  .navbar__pinol-logo {
+    height: 22px;
+  }
+  .navbar__btn {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
 }
