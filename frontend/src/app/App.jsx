@@ -1,6 +1,5 @@
 import { useRef } from "react"
 import ParticlesBackground from "../components/ui/ParticlesBackground/ParticlesBackground"
-import Navbar from "../components/ui/Navbar/Navbar"
 import StandKioskExperience from "../features/stand/components/StandKioskExperience"
 import MobileTipView from "../features/stand/components/MobileTipView"
 import { useCampaignState } from "../hooks/useCampaignState"
@@ -25,7 +24,7 @@ function App() {
   const {
     isMobileQrMode,
     setIsMobileQrMode,
-    startFreshConsultation,
+    sessionId,
     selectedSpaceId,
     selectSpace,
     activeRecipe,
@@ -34,7 +33,6 @@ function App() {
     inactivityCountdown,
     markActivity,
   } = useCampaignState({
-    isVoiceActive: standChat.voiceMode,
     onInactivityReset: () => resetChatRef.current?.(),
   })
 
@@ -64,8 +62,6 @@ function App() {
 
       <ParticlesBackground />
 
-      <Navbar onNewConsultation={startFreshConsultation} />
-
       {inactivityCountdown !== null && (
         <div
           className="inactivity-toast"
@@ -88,6 +84,7 @@ function App() {
 
       <main className="app__main">
         <StandKioskExperience
+          key={sessionId}
           standChat={standChat}
           selectedSpaceId={selectedSpaceId}
           onSelectSpace={selectSpace}

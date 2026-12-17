@@ -193,7 +193,7 @@
   padding: 12px 20px 14px;
   position: relative;
   z-index: 2;
-  height: calc(100dvh - 58px);
+  height: 100dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -221,6 +221,12 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.stand-section-logo {
+  height: 26px;
+  width: auto;
+  display: block;
 }
 
 .stand-section-kicker {

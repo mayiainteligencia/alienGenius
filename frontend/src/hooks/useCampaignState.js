@@ -1,8 +1,16 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react"
 import { ALL_PINOL_CASES, PINOL_PRODUCTS, PINOL_SPACES } from "../data/pinolCatalog"
+import { getSessionStatus, SESSION_PHASES } from "../utils/sessionTimer"
 
-const INACTIVITY_LIMIT_SECONDS = 60
-const WARNING_THRESHOLD_SECONDS = 10
+const INITIAL_SPACE_ID = "cocina"
+
+const toRecipe = (caseItem) => ({
+  useId: caseItem.id,
+  useNumber: caseItem.useNumber,
+  title: caseItem.title,
+  quickTip: caseItem.quickTip,
+  product: PINOL_PRODUCTS[caseItem.productId] || PINOL_PRODUCTS["pinol-original"],
+})
 
 const parseInitialUrlParams = () => {
   if (typeof window === "undefined") {
@@ -15,37 +23,40 @@ const parseInitialUrlParams = () => {
   }
 }
 
-export const useCampaignState = ({ isVoiceActive = false, onInactivityReset } = {}) => {
+export const useCampaignState = ({ onInactivityReset } = {}) => {
   const initialUrl = useMemo(() => parseInitialUrlParams(), [])
 
   const [isMobileQrMode, setIsMobileQrMode] = useState(initialUrl.isMobileQrEntry)
-  const [selectedSpaceId, setSelectedSpaceId] = useState("cocina")
+  const [selectedSpaceId, setSelectedSpaceId] = useState(INITIAL_SPACE_ID)
   const [inactivityCountdown, setInactivityCountdown] = useState(null)
+  // Cambia en cada reinicio; App lo usa como key para cerrar las ventanas abiertas
+  const [sessionId, setSessionId] = useState(0)
 
   const initialCase =
     ALL_PINOL_CASES.find((c) => c.id === initialUrl.initialUseId) || ALL_PINOL_CASES[0]
 
-  const [activeRecipe, setActiveRecipe] = useState({
-    useId: initialCase.id,
-    useNumber: initialCase.useNumber,
-    title: initialCase.title,
-    quickTip: initialCase.quickTip,
-    product: PINOL_PRODUCTS[initialCase.productId],
-  })
+  const [activeRecipe, setActiveRecipe] = useState(() => toRecipe(initialCase))
 
+  const hasSessionRef = useRef(false)
   const lastActivityRef = useRef(Date.now())
   const onInactivityResetRef = useRef(onInactivityReset)
   onInactivityResetRef.current = onInactivityReset
 
   const markActivity = useCallback(() => {
+    hasSessionRef.current = true
     lastActivityRef.current = Date.now()
     setInactivityCountdown(null)
   }, [])
 
-  const startFreshConsultation = useCallback(() => {
-    markActivity()
+  const resetSession = useCallback(() => {
+    hasSessionRef.current = false
+    setInactivityCountdown(null)
+    setSelectedSpaceId(INITIAL_SPACE_ID)
+    setActiveRecipe(toRecipe(ALL_PINOL_CASES[0]))
+    setSessionId((id) => id + 1)
     onInactivityResetRef.current?.()
-  }, [markActivity])
+    window.scrollTo(0, 0)
+  }, [])
 
   const selectSpace = useCallback(
     (spaceId) => {
@@ -53,14 +64,7 @@ export const useCampaignState = ({ isVoiceActive = false, onInactivityReset } = 
       setSelectedSpaceId(spaceId)
       const space = PINOL_SPACES.find((s) => s.id === spaceId)
       if (space?.cases?.[0]) {
-        const firstCase = space.cases[0]
-        setActiveRecipe({
-          useId: firstCase.id,
-          useNumber: firstCase.useNumber,
-          title: firstCase.title,
-          quickTip: firstCase.quickTip,
-          product: PINOL_PRODUCTS[firstCase.productId],
-        })
+        setActiveRecipe(toRecipe(space.cases[0]))
       }
     },
     [markActivity]
@@ -69,13 +73,7 @@ export const useCampaignState = ({ isVoiceActive = false, onInactivityReset } = 
   const updateRecipeFromCase = useCallback(
     (caseItem) => {
       markActivity()
-      setActiveRecipe({
-        useId: caseItem.id,
-        useNumber: caseItem.useNumber,
-        title: caseItem.title,
-        quickTip: caseItem.quickTip,
-        product: PINOL_PRODUCTS[caseItem.productId] || PINOL_PRODUCTS["pinol-original"],
-      })
+      setActiveRecipe(toRecipe(caseItem))
     },
     [markActivity]
   )
@@ -83,6 +81,8 @@ export const useCampaignState = ({ isVoiceActive = false, onInactivityReset } = 
   const updateRecipeFromConsultation = useCallback(
     ({ recommendedProduct, useId, recipeSummary }) => {
       markActivity()
+      // Una emergencia no trae tip: el QR conserva el anterior
+      if (!useId) return
       const matched = ALL_PINOL_CASES.find((c) => c.id === useId) || ALL_PINOL_CASES[0]
       setActiveRecipe({
         useId: matched.id,
@@ -95,53 +95,45 @@ export const useCampaignState = ({ isVoiceActive = false, onInactivityReset } = 
     [markActivity]
   )
 
-  // Temporizador automático de inactividad (60 s) para entorno de kiosco/exhibidor
+  // Reinicio automático para el siguiente visitante. También cuenta en modo voz: si alguien
+  // se va con la voz activa, el exhibidor no debe quedarse en esa pantalla.
   useEffect(() => {
-    if (isMobileQrMode || isVoiceActive || typeof window === "undefined") {
+    if (isMobileQrMode || typeof window === "undefined") {
       setInactivityCountdown(null)
       return undefined
     }
 
-    lastActivityRef.current = Date.now()
-    let lastMoveStamp = 0
-
     const handleActivity = (e) => {
-      if (e.type === "pointermove") {
-        const now = Date.now()
-        if (now - lastMoveStamp < 1000) return
-        lastMoveStamp = now
-      }
-      lastActivityRef.current = Date.now()
-      setInactivityCountdown(null)
+      // El aviso atiende su propio toque; si se ocultara aquí, el toque caería en lo que hay debajo
+      if (e.target?.closest?.(".inactivity-toast")) return
+      // Mover el puntero prolonga una sesión, pero no la inicia
+      if (e.type === "pointermove" && !hasSessionRef.current) return
+      markActivity()
     }
 
     const events = ["pointerdown", "pointermove", "keydown", "touchstart", "wheel"]
     events.forEach((evt) => window.addEventListener(evt, handleActivity, { passive: true }))
 
     const interval = setInterval(() => {
-      const elapsedSec = Math.floor((Date.now() - lastActivityRef.current) / 1000)
-      const remaining = INACTIVITY_LIMIT_SECONDS - elapsedSec
-      if (remaining <= 0) {
-        // Reinicia la sesión para el siguiente visitante sin salir de la pantalla principal
-        lastActivityRef.current = Date.now()
-        setInactivityCountdown(null)
-        setSelectedSpaceId("cocina")
-        onInactivityResetRef.current?.()
-      } else if (remaining <= WARNING_THRESHOLD_SECONDS) {
-        setInactivityCountdown(remaining)
-      }
+      const { phase, remaining } = getSessionStatus({
+        hasSession: hasSessionRef.current,
+        lastActivityAt: lastActivityRef.current,
+        now: Date.now(),
+      })
+      if (phase === SESSION_PHASES.EXPIRED) resetSession()
+      else if (phase === SESSION_PHASES.WARNING) setInactivityCountdown(remaining)
     }, 1000)
 
     return () => {
       events.forEach((evt) => window.removeEventListener(evt, handleActivity))
       clearInterval(interval)
     }
-  }, [isMobileQrMode, isVoiceActive])
+  }, [isMobileQrMode, markActivity, resetSession])
 
   return {
     isMobileQrMode,
     setIsMobileQrMode,
-    startFreshConsultation,
+    sessionId,
     selectedSpaceId,
     selectSpace,
     activeRecipe,

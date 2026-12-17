@@ -462,6 +462,18 @@
   text-align: center;
 }
 
+.voice-overlay__alert {
+  max-width: min(640px, calc(100vw - 48px));
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--pinol-gold);
+  background: var(--pinol-gold-soft);
+  color: var(--text-main);
+  font-size: 18px;
+  line-height: 1.45;
+  text-align: center;
+}
+
 .voice-overlay__label {
   font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 16px;

@@ -111,6 +111,7 @@ export default function StandKioskExperience({
         {/* COLUMNA IZQUIERDA: MOSAICO 4×3 DE AZULEJOS (11 ESPACIOS + AZULEJO #12 QR) + OVERLAY FLOTANTE */}
         <section className="stand-spaces-col" aria-label="Espacios de limpieza Pinol">
           <div className="stand-section-head">
+            <img src="/images/logo-pinol.svg" alt="Pinol" className="stand-section-logo" />
             <span className="stand-section-kicker">+1,000 USOS EN TU HOGAR</span>
             <h1 className="stand-section-title">Toca un espacio para ver soluciones rápidas</h1>
           </div>

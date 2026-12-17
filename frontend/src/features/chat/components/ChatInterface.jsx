@@ -128,6 +128,7 @@ export default function ChatInterface({
 
   const currentVideo = VIDEO_MAP[chatState]
   const isUserTurn = voiceTurn === VOICE_TURNS.USER
+  const lastMessage = messages[messages.length - 1]
 
   return (
     <div className={`chat-wrapper chat-wrapper--${variant}`}>
@@ -169,6 +170,13 @@ export default function ChatInterface({
               </>
             )}
           </div>
+
+          {/* En tienda puede no oírse: la alerta también se lee en pantalla */}
+          {lastMessage?.safetyAlert && (
+            <p className="voice-overlay__alert" role="alert">
+              {renderFormattedText(lastMessage.text)}
+            </p>
+          )}
 
           <button type="button" className="voice-overlay__exit" onClick={exitVoiceMode}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -309,7 +317,7 @@ export default function ChatInterface({
             </button>
           </div>
           <p className="chat-disclaimer">
-            Asesor Pinol · Nunca mezcles limpiadores con cloro o ácidos.
+            Nunca mezcles limpiadores con cloro o ácidos. Si alguien lo ingiere o le cae en los ojos, llama al 911.
           </p>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { PINOL_PRODUCTS, ALL_PINOL_CASES } from "../../../data/pinolCatalog.js"
+import { detectSafetyRisk, isWaterDilution, SAFETY_RISKS } from "./safetyRules.js"
 
 const normalize = (str = "") =>
   str
@@ -13,60 +14,66 @@ export const resolvePinolConsultation = (rawMessage = "") => {
   const cleanMsg = rawMessage.trim()
   const text = normalize(cleanMsg)
 
-  // 0. Guardrail crítico: Mezclas químicas peligrosas
-  const mentionsChemicalMix =
-    hasAny(text, [
-      "cloro",
-      "cloralex",
-      "hipoclorito",
-      "amoniaco",
-      "acido",
-      "muriatico",
-      "sosa",
-      "lejia",
-      "destapacanos",
-    ]) &&
-    hasAny(text, ["mezcl", "combin", "junt", "con pinol", "revolver", "echarle", "ponerle", "usar"])
+  // 0. Seguridad: siempre antes que cualquier recomendación (reglas en safetyRules.js)
+  const risk = detectSafetyRisk(cleanMsg)
 
-  if (mentionsChemicalMix || hasAny(text, ["mezclar pinol", "pinol con cloro", "cloro con pinol", "pinol con vinagre"])) {
-    const product = PINOL_PRODUCTS["pinol-original"]
+  if (risk === SAFETY_RISKS.SELF_HARM) {
     return {
       reply:
-        "⚠️ **Por tu seguridad:** Nunca mezcles **Pinol** con cloro, amoniaco, vinagre ni ácidos, ya que pueden liberar vapores irritantes. Úsalo siempre **solo con agua**: media taza (120 ml) de **Pinol El Original** en 5 L de agua limpia, desinfecta y desengrasa de forma segura.",
-      recommendedProduct: product,
+        "**No tienes que pasar por esto a solas.** Llama ahora a la **Línea de la Vida: 800 911 2000**, gratis y las 24 horas. Si estás en peligro o ya tomaste algo, llama al **911** o pide ayuda a la persona más cercana.",
+      recommendedProduct: null,
+      matchedSurface: "Apoyo en crisis",
+      safetyAlert: "Línea de la Vida 800 911 2000 · Emergencias 911.",
+      useId: null,
+      recipeSummary: null,
+    }
+  }
+
+  if (risk === SAFETY_RISKS.EXPOSURE) {
+    return {
+      reply:
+        "⚠️ **Si alguien ingirió el producto, se siente mal por respirarlo o le cayó en los ojos o la piel:** llama al **911** o busca atención médica de inmediato. Ten el envase a la mano y sigue los primeros auxilios de su etiqueta. Yo no puedo dar indicaciones médicas.",
+      recommendedProduct: null,
+      matchedSurface: "Emergencia",
+      safetyAlert: "Llama al 911 y sigue los primeros auxilios de la etiqueta.",
+      useId: null,
+      recipeSummary: null,
+    }
+  }
+
+  if (risk === SAFETY_RISKS.MIX) {
+    return {
+      reply:
+        "⚠️ **Por tu seguridad:** nunca mezcles **Pinol** con cloro, amoniaco, vinagre, ácidos ni otros limpiadores, ya que pueden liberar vapores irritantes. Para limpiar pisos, usa media taza (120 ml) de **Pinol El Original** en 5 L de agua, sin nada más. Si ya los mezclaste, aléjate a un lugar ventilado; si hay malestar, llama al **911**.",
+      recommendedProduct: PINOL_PRODUCTS["pinol-original"],
       matchedSurface: "Seguridad química",
-      safetyAlert: "Prohibido mezclar con cloro, ácidos o amoniaco.",
+      safetyAlert: "No mezclar con cloro, ácidos, amoniaco ni otros limpiadores.",
       useId: "pisos-24h",
       recipeSummary: "Diluido solo en agua limpia (120 ml en 5 L), sin mezclar.",
     }
   }
 
-  // 0b. Guardrail de seguridad: Alimentos, ingestión o uso sobre piel/mascotas
-  if (
-    hasAny(text, [
-      "fruta",
-      "verdura",
-      "lechuga",
-      "fresa",
-      "desinfectar comida",
-      "lavar verduras",
-      "beber",
-      "trague",
-      "ingeri",
-      "me cayo en el ojo",
-      "banar a mi perro",
-      "banar perro",
-    ])
-  ) {
-    const product = PINOL_PRODUCTS["pinol-cocina"]
+  if (risk === SAFETY_RISKS.MISUSE) {
     return {
       reply:
-        "⚠️ **Uso seguro:** Ningún producto **Pinol** debe usarse en frutas, verduras, agua para beber, piel ni mascotas. Para mesas o barras donde preparas comida, limpia con **Pinol Cocina** en trapo húmedo y **enjuaga muy bien con agua potable**.",
-      recommendedProduct: product,
+        "⚠️ **Uso seguro:** Ningún producto **Pinol** debe usarse en alimentos, agua para beber, piel, heridas ni mascotas. Para mesas o barras donde preparas comida, limpia con **Pinol Cocina** en trapo húmedo y **enjuaga muy bien con agua potable**. Si alguien ya lo ingirió o tiene molestias, llama al **911**.",
+      recommendedProduct: PINOL_PRODUCTS["pinol-cocina"],
       matchedSurface: "Uso seguro en cocina",
-      safetyAlert: "No usar en alimentos ni mascotas; enjuagar superficies de cocina.",
+      safetyAlert: "No usar en alimentos, piel ni mascotas; enjuagar superficies de cocina.",
       useId: "mesa-salsa",
-      recipeSummary: "Solo en superficies inanimadas; enjuagar con agua limpia.",
+      recipeSummary: "Solo en superficies; enjuagar con agua limpia.",
+    }
+  }
+
+  if (isWaterDilution(cleanMsg)) {
+    return {
+      reply:
+        "Para pisos, diluye **½ taza (120 ml) de Pinol El Original en 5 L de agua**. Úsalo solo con agua, sin agregar otros limpiadores.",
+      recommendedProduct: PINOL_PRODUCTS["pinol-original"],
+      matchedSurface: "Pisos del hogar",
+      safetyAlert: null,
+      useId: "pisos-24h",
+      recipeSummary: "½ taza (120 ml) en 5 L de agua.",
     }
   }
 

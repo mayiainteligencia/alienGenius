@@ -28,15 +28,28 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
 
   const sendMessageRef = useRef(null)
   const voiceModeRef = useRef(false)
+  // Aumenta en cada reinicio: lo que quedó pendiente de la sesión anterior se descarta
+  const sessionRef = useRef(0)
 
   const { listening, startListening, stopListening, speak, cancelSpeak, supported } = useSpeech({
     onResult: (transcript) => sendMessageRef.current?.(transcript, `${defaultChannel} · Voz`),
   })
 
+  const listenAfter = useCallback(
+    (delay) => {
+      const session = sessionRef.current
+      setTimeout(() => {
+        if (voiceModeRef.current && session === sessionRef.current) startListening()
+      }, delay)
+    },
+    [startListening]
+  )
+
   const sendMessage = useCallback(
     async (text, channelOverride) => {
       if (!text || !text.trim()) return
 
+      const session = sessionRef.current
       const cleanInput = text.trim()
       const userMsg = createMessage("user", cleanInput)
       setMessages((prev) => [...prev, userMsg])
@@ -45,11 +58,14 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
       setChatState(CHAT_STATES.THINKING)
       if (voiceModeRef.current) setVoiceTurn(VOICE_TURNS.BOT)
 
-      const workTimer = setTimeout(() => setChatState(CHAT_STATES.WORKING), 320)
+      const workTimer = setTimeout(() => {
+        if (session === sessionRef.current) setChatState(CHAT_STATES.WORKING)
+      }, 320)
 
       try {
         const result = await getBotConsultation(cleanInput)
         clearTimeout(workTimer)
+        if (session !== sessionRef.current) return
         setTyping(false)
         setChatState(CHAT_STATES.SUCCESS)
 
@@ -69,18 +85,21 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
 
         const spokenClean = result.reply.replace(/\*\*/g, "").replace(/\*/g, "")
         speak(spokenClean, () => {
-          if (voiceModeRef.current) {
+          if (voiceModeRef.current && session === sessionRef.current) {
             setVoiceTurn(VOICE_TURNS.USER)
             setChatState(CHAT_STATES.IDLE)
-            setTimeout(() => startListening(), 380)
+            listenAfter(380)
           }
         })
 
         if (!voiceModeRef.current) {
-          setTimeout(() => setChatState(CHAT_STATES.IDLE), 2600)
+          setTimeout(() => {
+            if (session === sessionRef.current) setChatState(CHAT_STATES.IDLE)
+          }, 2600)
         }
       } catch (error) {
         clearTimeout(workTimer)
+        if (session !== sessionRef.current) return
         setTyping(false)
         setChatState(CHAT_STATES.IDLE)
         setMessages((prev) => [
@@ -89,11 +108,11 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
         ])
         if (voiceModeRef.current) {
           setVoiceTurn(VOICE_TURNS.USER)
-          setTimeout(() => startListening(), 400)
+          listenAfter(400)
         }
       }
     },
-    [defaultChannel, onConsultation, speak, startListening]
+    [defaultChannel, listenAfter, onConsultation, speak]
   )
 
   sendMessageRef.current = sendMessage
@@ -103,8 +122,8 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
     setVoiceMode(true)
     setVoiceTurn(VOICE_TURNS.USER)
     setChatState(CHAT_STATES.IDLE)
-    setTimeout(() => startListening(), 480)
-  }, [startListening])
+    listenAfter(480)
+  }, [listenAfter])
 
   const exitVoiceMode = useCallback(() => {
     voiceModeRef.current = false
@@ -115,10 +134,12 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
   }, [cancelSpeak, stopListening])
 
   const resetConversation = useCallback(() => {
+    sessionRef.current += 1
+    voiceModeRef.current = false
     stopListening()
     cancelSpeak()
-    voiceModeRef.current = false
     setVoiceMode(false)
+    setVoiceTurn(VOICE_TURNS.USER)
     setInput("")
     setTyping(false)
     setChatState(CHAT_STATES.IDLE)

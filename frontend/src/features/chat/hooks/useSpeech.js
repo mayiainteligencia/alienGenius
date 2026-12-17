@@ -5,6 +5,8 @@ const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecogni
 export const useSpeech = ({ onResult }) => {
   const [listening, setListening] = useState(false)
   const recognitionRef = useRef(null)
+  // Identifica la última lectura: una cancelada no debe sonar cuando terminen de cargar las voces
+  const speechIdRef = useRef(0)
 
   const startListening = useCallback(() => {
     if (!SpeechRecognition) return
@@ -27,7 +29,8 @@ export const useSpeech = ({ onResult }) => {
   }, [onResult])
 
   const stopListening = useCallback(() => {
-    recognitionRef.current?.stop()
+    // abort() descarta el audio pendiente; stop() aún lo entregaría, ya sin nadie enfrente
+    recognitionRef.current?.abort()
     setListening(false)
   }, [])
 
@@ -37,6 +40,7 @@ export const useSpeech = ({ onResult }) => {
       return
     }
     window.speechSynthesis.cancel()
+    const speechId = ++speechIdRef.current
 
     const clean = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, "").trim()
     const utterance = new SpeechSynthesisUtterance(clean)
@@ -45,6 +49,7 @@ export const useSpeech = ({ onResult }) => {
     utterance.pitch = 1.05
 
     const trySpeak = () => {
+      if (speechId !== speechIdRef.current) return
       const voices = window.speechSynthesis.getVoices()
       const spanishVoice = voices.find(v => v.lang.startsWith("es"))
       if (spanishVoice) utterance.voice = spanishVoice
@@ -61,6 +66,7 @@ export const useSpeech = ({ onResult }) => {
   }, [])
 
   const cancelSpeak = useCallback(() => {
+    speechIdRef.current += 1
     window.speechSynthesis?.cancel()
   }, [])
 
