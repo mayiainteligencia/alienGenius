@@ -5,8 +5,6 @@ import chatRoutes from "./routes/chatRoutes.js"
 
 dotenv.config()
 
-console.log("KEY:", process.env.GEMINI_API_KEY)
-
 const app = express()
 const PORT = process.env.PORT || 3001
 
