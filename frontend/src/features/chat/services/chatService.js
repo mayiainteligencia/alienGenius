@@ -1,25 +1,20 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001"
-const API_URL = `${BASE_URL}/api/chat`
+import { resolvePinolConsultation } from "./pinolAdvisorEngine"
 
-export const getBotResponse = async (userMessage) => {
-  const response = await fetch(API_URL + "/message", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: userMessage }),
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || "Error al conectar con el servidor.")
-  }
-
-  const data = await response.json()
-  return data.reply
+export const getBotConsultation = async (userMessage) => {
+  // Latencia natural breve para lucir las animaciones del robot 3D (THINKING -> WORKING -> SUCCESS)
+  await new Promise((resolve) => setTimeout(resolve, 680))
+  return resolvePinolConsultation(userMessage)
 }
 
-export const createMessage = (role, text) => ({
+export const getBotResponse = async (userMessage) => {
+  const result = await getBotConsultation(userMessage)
+  return result.reply
+}
+
+export const createMessage = (role, text, meta = {}) => ({
   id: Date.now() + Math.random(),
   role,
   text,
   time: new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }),
+  ...meta,
 })

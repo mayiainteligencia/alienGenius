@@ -1,6 +1,6 @@
 export const QUICK_QUESTIONS = [
-  "¿Conoces nuestro nuevo lavatrastes?",
-  "¿Conoce los beneficios de nuestro lavatrastes Citrex?",
-  "¿Qué olores elimina el lavatrastes Citrex?",
-  "¿Qué manchas elimina el lavatrastes Citrex?",
+  "Ensucié mi mesa con salsa, ¿qué puedo hacer?",
+  "¿Cómo dejo blancos mis tenis con Pinol?",
+  "Se llenó de grasa mi estufa, ¿qué uso?",
+  "¿Puedo mezclar Pinol con cloro?",
 ]
