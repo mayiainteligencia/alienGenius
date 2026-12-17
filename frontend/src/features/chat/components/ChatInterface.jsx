@@ -1,4 +1,4 @@
-import { useRef, useEffect } from "react"
+import { useRef, useEffect, useState } from "react"
 import { useChat, CHAT_STATES, VOICE_TURNS } from "../hooks/useChat"
 import { QUICK_QUESTIONS } from "../../../constants/quickQuestions"
 import alienGenius from "../../../assets/alienGenius.png"
@@ -9,44 +9,98 @@ import alienSuccess from "../../../assets/alienSuccess.mp4"
 import "./ChatInterface.css"
 
 const BotAvatar = () => (
-  <div className="avatar avatar--bot">
+  <div className="avatar avatar--bot" aria-hidden="true">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="8" r="4" stroke="#2ECC71" strokeWidth="2"/>
-      <rect x="7" y="14" width="10" height="7" rx="2" stroke="#2ECC71" strokeWidth="2"/>
+      <circle cx="12" cy="8" r="4" stroke="#0B5D33" strokeWidth="2" />
+      <rect x="7" y="14" width="10" height="7" rx="2" stroke="#2ECC71" strokeWidth="2" />
     </svg>
   </div>
 )
 
 const UserAvatar = () => (
-  <div className="avatar avatar--user">
+  <div className="avatar avatar--user" aria-hidden="true">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="8" r="4" stroke="#fff" strokeWidth="2"/>
-      <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="#fff" strokeWidth="2" strokeLinecap="round"/>
+      <circle cx="12" cy="8" r="4" stroke="#fff" strokeWidth="2" />
+      <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
     </svg>
   </div>
 )
 
-const renderText = (text) =>
+const renderFormattedText = (text = "") =>
   text.split("**").map((part, i) =>
-    i % 2 === 1 ? <strong key={i}>{part}</strong> : part
+    i % 2 === 1 ? (
+      <strong key={i}>{part}</strong>
+    ) : (
+      part.split("*").map((sub, j) => (j % 2 === 1 ? <em key={`${i}-${j}`}>{sub}</em> : sub))
+    )
   )
 
-const VIDEO_MAP = {
-  [CHAT_STATES.IDLE]:     caraSaludo,
-  [CHAT_STATES.TYPING]:   alienThinker,
-  [CHAT_STATES.THINKING]: alienThinker,
-  [CHAT_STATES.WORKING]:  alienWorks,
-  [CHAT_STATES.SUCCESS]:  alienSuccess,
+// Ficha ligera y minimalista: foto real de la botella Pinol + tip/dosis corta
+const MinimalProductCard = ({ product, recipeSummary, safetyAlert }) => {
+  const [imgFailed, setImgFailed] = useState(false)
+  if (!product) return null
+
+  return (
+    <div className="bot-product-card">
+      <div className="bot-product-card__media">
+        {product.image && !imgFailed ? (
+          <img
+            src={product.image}
+            alt={product.name}
+            className="bot-product-card__img"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <div className="bot-product-card__bottle" style={{ background: product.bottleTone }}>
+            <span className="bot-product-card__cap" style={{ background: product.capColor }} />
+            <span className="bot-product-card__mini-label">PINOL</span>
+          </div>
+        )}
+      </div>
+
+      <div className="bot-product-card__info">
+        <span className="bot-product-card__name">{product.name}</span>
+        {recipeSummary && <p className="bot-product-card__dosage">{recipeSummary}</p>}
+        {safetyAlert && <p className="bot-product-card__safety">⚠️ {safetyAlert}</p>}
+      </div>
+    </div>
+  )
 }
 
-export default function ChatInterface() {
+export const VIDEO_MAP = {
+  [CHAT_STATES.IDLE]: caraSaludo,
+  [CHAT_STATES.TYPING]: alienThinker,
+  [CHAT_STATES.THINKING]: alienThinker,
+  [CHAT_STATES.WORKING]: alienWorks,
+  [CHAT_STATES.SUCCESS]: alienSuccess,
+}
+
+export default function ChatInterface({
+  chat: externalChat,
+  variant = "kiosk", // 'kiosk' | 'mobile'
+  quickPrompts = QUICK_QUESTIONS,
+  channelName = "Exhibidor Pinol",
+  showHeader = true,
+}) {
+  const internalChat = useChat()
+  const chatApi = externalChat || internalChat
+
   const {
-    messages, input, setInput, typing, chatState,
-    sendMessage, onInputFocus, onInputBlur,
+    messages,
+    input,
+    setInput,
+    typing,
+    chatState,
+    sendMessage,
+    onInputFocus,
+    onInputBlur,
     listening,
-    voiceMode, voiceTurn, enterVoiceMode, exitVoiceMode,
+    voiceMode,
+    voiceTurn,
+    enterVoiceMode,
+    exitVoiceMode,
     voiceSupported,
-  } = useChat()
+  } = chatApi
 
   const messagesRef = useRef(null)
   const videoRef = useRef(null)
@@ -68,7 +122,7 @@ export default function ChatInterface() {
   const handleKey = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault()
-      sendMessage(input)
+      sendMessage(input, channelName)
     }
   }
 
@@ -76,11 +130,11 @@ export default function ChatInterface() {
   const isUserTurn = voiceTurn === VOICE_TURNS.USER
 
   return (
-    <div className="chat-wrapper">
-
-      {/* MODO VOZ */}
+    <div className={`chat-wrapper chat-wrapper--${variant}`}>
+      {/* OVERLAY CONVERSACIÓN POR VOZ */}
       {voiceMode && (
         <div className="voice-overlay">
+          <div className="voice-overlay__badge">PINOL · +1,000 USOS · ASISTENTE POR VOZ</div>
           <video
             ref={voiceVideoRef}
             key={currentVideo}
@@ -92,61 +146,86 @@ export default function ChatInterface() {
             className="voice-overlay__video"
           />
 
-          <div className={`voice-overlay__indicator ${isUserTurn ? "voice-overlay__indicator--user" : "voice-overlay__indicator--bot"}`}>
+          <div
+            className={`voice-overlay__indicator ${
+              isUserTurn ? "voice-overlay__indicator--user" : "voice-overlay__indicator--bot"
+            }`}
+          >
             {isUserTurn ? (
               <>
                 <span className="voice-overlay__dot" />
                 <span className="voice-overlay__dot" />
                 <span className="voice-overlay__dot" />
-                <span className="voice-overlay__label">Habla ahora...</span>
+                <span className="voice-overlay__label">
+                  Habla ahora… ej. &ldquo;Ensucié mi mesa con salsa&rdquo;
+                </span>
               </>
             ) : (
               <>
                 <span className="voice-overlay__wave" />
                 <span className="voice-overlay__wave" />
                 <span className="voice-overlay__wave" />
-                <span className="voice-overlay__label">Respondiendo...</span>
+                <span className="voice-overlay__label">AlEn Genius te está respondiendo…</span>
               </>
             )}
           </div>
 
-          <button className="voice-overlay__exit" onClick={exitVoiceMode}>
+          <button type="button" className="voice-overlay__exit" onClick={exitVoiceMode}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
+              <path
+                d="M18 6L6 18M6 6l12 12"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
             </svg>
             Salir del modo voz
           </button>
         </div>
       )}
 
-      {/* HERO */}
-      <div className="chat-hero">
-        <div className="bot-orb">
-          <video
-            ref={videoRef}
-            key={currentVideo}
-            src={currentVideo}
-            autoPlay
-            loop
-            muted
-            playsInline
-            webkit-playsinline="true"
-            className="bot-video bot-video--fade"
-          />
-          <div className="bot-glow" />
-        </div>
-        <img src={alienGenius} alt="AIEn Genius" className="chat-hero__logo" />
-        <p className="chat-hero__subtitle">Tu asesor de confianza en limpieza</p>
-      </div>
+      {/* CABECERA COMPACTA DEL ROBOT */}
+      {showHeader && (
+        <div className="chat-hero">
+          <div className="bot-orb">
+            <video
+              ref={videoRef}
+              key={currentVideo}
+              src={currentVideo}
+              autoPlay
+              loop
+              muted
+              playsInline
+              webkit-playsinline="true"
+              className="bot-video bot-video--fade"
+            />
+            <div className="bot-glow" />
+          </div>
 
-      {/* CHAT BOX */}
+          <div className="chat-hero__meta">
+            {variant !== "mobile" && (
+              <img src={alienGenius} alt="AlEn Genius" className="chat-hero__logo" />
+            )}
+            <p className="chat-hero__subtitle">Tu experto en los +1,000 usos cotidianos de Pinol</p>
+          </div>
+        </div>
+      )}
+
+      {/* CAJA DE CONVERSACIÓN */}
       <div className="chat-box">
         <div className="chat-messages" ref={messagesRef}>
-          {messages.map(msg => (
+          {messages.map((msg) => (
             <div key={msg.id} className={`chat-message chat-message--${msg.role}`}>
               {msg.role === "bot" ? <BotAvatar /> : <UserAvatar />}
               <div className="bubble">
-                <p>{renderText(msg.text)}</p>
+                <p>{renderFormattedText(msg.text)}</p>
+                {msg.role === "bot" && msg.recommendedProduct && (
+                  <MinimalProductCard
+                    product={msg.recommendedProduct}
+                    recipeSummary={msg.recipeSummary}
+                    safetyAlert={msg.safetyAlert}
+                  />
+                )}
                 <span className="bubble__time">{msg.time}</span>
               </div>
             </div>
@@ -155,58 +234,82 @@ export default function ChatInterface() {
             <div className="chat-message chat-message--bot">
               <BotAvatar />
               <div className="bubble bubble--typing">
-                <span /><span /><span />
+                <span />
+                <span />
+                <span />
               </div>
             </div>
           )}
         </div>
 
-        <div className="chat-quick">
-          {QUICK_QUESTIONS.map((q, i) => (
-            <button key={i} className="quick-btn" onClick={() => sendMessage(q)}>
-              {q}
-            </button>
-          ))}
-        </div>
+        {quickPrompts?.length > 0 && (
+          <div className="chat-quick">
+            {quickPrompts.map((q, i) => (
+              <button
+                key={i}
+                type="button"
+                className="quick-btn"
+                onClick={() => sendMessage(q, channelName)}
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="chat-input-wrap">
           <div className="chat-input-box">
             <input
               value={input}
-              onChange={e => setInput(e.target.value)}
+              onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
               onFocus={onInputFocus}
               onBlur={onInputBlur}
-              placeholder={listening ? "Escuchando..." : "Listo para ayudarte a limpiar..."}
+              placeholder={
+                listening
+                  ? "Escuchando tu pregunta..."
+                  : "Pregúntame qué limpiar con Pinol..."
+              }
               className="chat-input"
             />
             {voiceSupported && (
               <button
+                type="button"
                 className="chat-send chat-voice-mode-btn"
                 onClick={enterVoiceMode}
-                title="Modo conversación por voz"
+                title="Hablar por voz con AlEn Genius"
+                aria-label="Hablar por voz"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                  <rect x="9" y="2" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="2"/>
-                  <path d="M5 10a7 7 0 0 0 14 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                  <line x1="12" y1="17" x2="12" y2="21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                  <line x1="9" y1="21" x2="15" y2="21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="9" y="2" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="2" />
+                  <path d="M5 10a7 7 0 0 0 14 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  <line x1="12" y1="17" x2="12" y2="21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  <line x1="9" y1="21" x2="15" y2="21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </svg>
               </button>
             )}
             <button
+              type="button"
               className={`chat-send ${input.trim() ? "chat-send--active" : ""}`}
-              onClick={() => sendMessage(input)}
+              onClick={() => sendMessage(input, channelName)}
               disabled={!input.trim()}
+              title="Enviar consulta"
+              aria-label="Enviar consulta"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M22 2L11 13" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
-                <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M22 2L11 13" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                <path
+                  d="M22 2L15 22L11 13L2 9L22 2Z"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </button>
           </div>
           <p className="chat-disclaimer">
-            AIEn Genius puede cometer errores. Verifica la información importante.
+            Asesor Pinol · Nunca mezcles limpiadores con cloro o ácidos.
           </p>
         </div>
       </div>
