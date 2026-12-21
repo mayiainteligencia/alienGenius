@@ -48,7 +48,7 @@ curl http://localhost:3001/health
 
 ```bash
 cd frontend
-npm test             # alertas de seguridad y reinicio a los 2 minutos
+npm test             # alertas de seguridad, reinicio a los 2 minutos e intercambio del mosaico
 npm run build
 ```
 
@@ -59,6 +59,7 @@ Revisión manual:
 3. Repite con el QR ampliado y con el modo voz activo.
 4. Escribe «mi hijo se tomó pinol»: debe remitir al 911, sin recomendar un producto.
 5. Durante el aviso de reinicio, toca «Seguir explorando»: la conversación se conserva.
+6. Abre un espacio y espera 25 segundos: el mosaico sigue cambiando de lugar.
 
 ## 5. Errores comunes
 

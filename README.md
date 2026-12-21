@@ -2,13 +2,14 @@
 
 Maqueta web para una tablet en un exhibidor de tienda. El visitante toca un espacio del hogar o pregunta por texto o voz, y recibe el producto Pinol sugerido, la dosis y un código QR para llevarse el tip al celular.
 
-**Nivel:** L0, demo. **Última revisión:** 2026-12-17.
+**Nivel:** L0, demo. **Última revisión:** 2026-12-21.
 
 ## Qué es real y qué es maqueta
 
 | Módulo o pantalla | Estado | De dónde salen los datos |
 |---|---|---|
 | Mosaico de 11 espacios con sus tips | Datos de muestra | `frontend/src/data/pinolCatalog.js`; textos, dosis y números de uso sin validar por la marca |
+| Movimiento del mosaico | Real | Cada 25 segundos dos parejas de azulejos cambian de lugar, también mientras alguien usa la pantalla; no se mueve si el dispositivo pide reducir animaciones (`frontend/src/utils/tileRotation.js`) |
 | Asistente por texto | Real, con reglas fijas y sin IA | `pinolAdvisorEngine.js`: busca palabras clave y devuelve respuestas escritas a mano |
 | Alertas de seguridad | Reales, con reglas fijas; textos sin validar por la marca | `safetyRules.js`, se evalúa antes que cualquier recomendación |
 | Modo voz (`es-MX`) | Real; depende del navegador | Web Speech API |
@@ -55,8 +56,10 @@ frontend/                      React 18 + Vite 5 (JavaScript)
   src/hooks/useCampaignState.js  Espacio y tip activos, reinicio de sesión
   src/utils/sessionTimer.js    Regla de los 2 minutos, con pruebas
   src/utils/qrEncoder.js       Generador del QR
+  src/utils/tileRotation.js    Intercambio de azulejos del mosaico, con pruebas
   src/data/pinolCatalog.js     Productos, espacios y tips
   src/features/stand/          Pantalla del exhibidor y vista móvil
+                               (hooks/useTileRotation.js mueve el mosaico)
   src/features/chat/           Chat, voz, reglas de seguridad y recomendaciones
 backend/                       Node + Express + Gemini (sin conectar)
   src/app.js                   Servidor, GET /health
@@ -67,9 +70,10 @@ backend/                       Node + Express + Gemini (sin conectar)
 
 1. **Las alertas dependen de palabras clave y no pueden cubrir todas las formas de decir algo.** En una muestra de frases nuevas (2026-12-17) alertaron en 21 de 25 riesgos, y de más en 1 de 25 preguntas normales; las 4 omitidas ya se corrigieron, pero habrá otras. Antes de usarse con público, la marca debe validar los textos y hay que probar con frases reales de visitantes.
 2. El backend con Gemini no usa estas reglas. Si se conecta, deben evaluarse antes de llamar al modelo.
-3. Las recomendaciones de producto no tienen pruebas; solo las alertas y el reinicio.
+3. Las recomendaciones de producto no tienen pruebas; solo las alertas, el reinicio y el intercambio del mosaico.
 4. La app necesita internet para las fuentes de Google y, según el navegador, para reconocer la voz. No hay modo sin conexión.
 5. `StandKioskExperience.css` conserva estilos `.attract-*` de una pantalla de reposo que ya no existe.
 6. `frontend/src/assets/alienGenius.png` tiene una errata en el subtítulo del logo, y `alienLogo.png` pesa 5 MB aunque solo se usa como ícono de la pestaña.
+7. El mosaico se mueve aunque alguien lo esté usando, así que un azulejo puede cambiar de lugar justo cuando alguien va a tocarlo. Hay que decidirlo antes del piloto (ver pendientes de `CHANGELOG_DEV.md`).
 
 La bitácora de cambios está en [CHANGELOG_DEV.md](CHANGELOG_DEV.md).
