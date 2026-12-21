@@ -3,18 +3,31 @@ import { useChat, CHAT_STATES, VOICE_TURNS } from "../hooks/useChat"
 import { QUICK_QUESTIONS } from "../../../constants/quickQuestions"
 import { PRODUCT_THEMES } from "../../../data/productThemes"
 import alienGenius from "../../../assets/alienGenius.png"
+import alienAvatar from "../../../assets/alienAvatar.png"
 import caraSaludo from "../../../assets/caraSaludo.mp4"
 import alienThinker from "../../../assets/alienThinker.mp4"
 import alienWorks from "../../../assets/alienWorks.mp4"
 import alienSuccess from "../../../assets/alienSuccess.mp4"
 import "./ChatInterface.css"
 
-const BotAvatar = () => (
+// El robot es el ícono del asistente en la conversación. En el teléfono, donde no hay
+// cabecera al conversar, el último ícono se anima con el video del estado actual.
+const BotAvatar = ({ video = null }) => (
   <div className="avatar avatar--bot" aria-hidden="true">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="8" r="4" stroke="#0B5D33" strokeWidth="2" />
-      <rect x="7" y="14" width="10" height="7" rx="2" stroke="#2ECC71" strokeWidth="2" />
-    </svg>
+    {video ? (
+      <video
+        key={video}
+        src={video}
+        autoPlay
+        loop
+        muted
+        playsInline
+        webkit-playsinline="true"
+        className={`avatar__robot ${video === caraSaludo ? "avatar__robot--face" : "avatar__robot--body"}`}
+      />
+    ) : (
+      <img src={alienAvatar} alt="" className="avatar__robot" />
+    )}
   </div>
 )
 
@@ -84,7 +97,8 @@ export const VIDEO_MAP = {
 export default function ChatInterface({
   chat: externalChat,
   variant = "kiosk", // 'kiosk' | 'mobile'
-  // En el teléfono el robot se reduce a una barra al conversar y deja lugar a `showcase`
+  // En el teléfono el robot grande se oculta al conversar (pasa a los íconos de la
+  // conversación) y deja lugar a `showcase`
   layout = "default", // 'default' | 'phone'
   showcase = null,
   quickPrompts = QUICK_QUESTIONS,
@@ -139,12 +153,19 @@ export default function ChatInterface({
     return () => observer.disconnect()
   }, [messages, typing])
 
+  // En el teléfono la cabecera se oculta al conversar: su video se pausa
+  const heroHidden = layout === "phone" && engaged
+
   useEffect(() => {
-    videoRef.current?.load()
-    videoRef.current?.play().catch(() => {})
+    if (heroHidden) {
+      videoRef.current?.pause()
+    } else {
+      videoRef.current?.load()
+      videoRef.current?.play().catch(() => {})
+    }
     voiceVideoRef.current?.load()
     voiceVideoRef.current?.play().catch(() => {})
-  }, [chatState])
+  }, [chatState, heroHidden])
 
   const handleKey = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -156,6 +177,8 @@ export default function ChatInterface({
   const currentVideo = VIDEO_MAP[chatState]
   const isUserTurn = voiceTurn === VOICE_TURNS.USER
   const lastMessage = messages[messages.length - 1]
+  // Solo un ícono animado a la vez: el de «escribiendo» o el de la última respuesta
+  const liveAvatarId = heroHidden && !typing ? [...messages].reverse().find((m) => m.role === "bot")?.id : null
 
   return (
     <div
@@ -246,7 +269,6 @@ export default function ChatInterface({
               <img src={alienGenius} alt="AlEn Genius" className="chat-hero__logo" />
             )}
             <p className="chat-hero__subtitle">Tu experto en los +1,000 usos cotidianos de Pinol</p>
-            {layout === "phone" && <strong className="chat-hero__name">AlEn Genius</strong>}
           </div>
         </div>
       )}
@@ -258,7 +280,11 @@ export default function ChatInterface({
         <div className="chat-messages" ref={messagesRef}>
           {messages.map((msg) => (
             <div key={msg.id} className={`chat-message chat-message--${msg.role}`}>
-              {msg.role === "bot" ? <BotAvatar /> : <UserAvatar />}
+              {msg.role === "bot" ? (
+                <BotAvatar video={msg.id === liveAvatarId ? currentVideo : null} />
+              ) : (
+                <UserAvatar />
+              )}
               <div className="bubble">
                 <p>{renderFormattedText(msg.text)}</p>
                 {msg.role === "bot" && msg.recommendedProduct && (
@@ -273,7 +299,7 @@ export default function ChatInterface({
           ))}
           {typing && (
             <div className="chat-message chat-message--bot">
-              <BotAvatar />
+              <BotAvatar video={heroHidden ? currentVideo : null} />
               <div className="bubble bubble--typing">
                 <span />
                 <span />

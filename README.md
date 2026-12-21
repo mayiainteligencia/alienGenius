@@ -15,7 +15,7 @@ Maqueta web para una tablet en un exhibidor de tienda. El visitante toca un espa
 | Color por producto | Real | La página y los botones toman el color del producto recomendado (`data/productThemes.js`, `utils/productTheme.js`); una alerta, la invitación a dar más detalle o el reinicio regresan al verde |
 | Alertas de seguridad | Reales, con reglas fijas; textos sin validar por la marca | `safetyRules.js`, se evalúa antes que cualquier recomendación |
 | Modo voz (`es-MX`) | Real; depende del navegador | Web Speech API |
-| Vista de teléfono | Real | La misma dirección, en tamaño de teléfono, muestra solo el asistente. Al conversar, el robot pasa a una barra arriba y su lugar lo ocupa una tira de espacios que se desliza sola; con la primera recomendación, una franja del producto (`PhoneShowcase.jsx`) |
+| Vista de teléfono | Real | La misma dirección, en tamaño de teléfono, muestra solo el asistente. Al conversar, el robot grande se recoge y queda como ícono animado de las respuestas; su lugar lo ocupa una tira de espacios que se desliza sola; con la primera recomendación, una franja del producto (`PhoneShowcase.jsx`) |
 | Código QR y vista móvil | Real | El QR se genera en el navegador y abre `?modo=movil&uso=<id>` en la misma dirección |
 | Reinicio por inactividad | Real | `sessionTimer.js` y `useCampaignState.js` |
 | Backend con Gemini | Existe, pero **el frontend no lo llama** | `backend/` |

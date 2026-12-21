@@ -110,8 +110,6 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
 }
 
-.chat-hero__name { display: none; }
-
 /* CAJA DE CHAT */
 .chat-box {
   width: 100%;
@@ -170,9 +168,33 @@
   flex-shrink: 0;
 }
 
+/* El robot (video o imagen con fondo blanco) va en un círculo blanco */
 .avatar--bot {
-  background: var(--green-pale);
-  border: 1px solid rgba(46, 204, 113, 0.28);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+.avatar__robot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* El saludo es solo la cara; los demás videos son de cuerpo completo: se acerca la cabeza */
+.avatar__robot--face {
+  object-fit: contain;
+  transform: scale(1.25);
+}
+
+.avatar__robot--body {
+  object-position: 50% 0;
+  transform: scale(1.7);
+  transform-origin: 50% 12%;
 }
 
 .avatar--user {
@@ -563,7 +585,8 @@
   position: relative;
   display: block;
   height: 50%;
-  transition: height var(--hero-ease);
+  border-radius: 16px;
+  transition: height var(--hero-ease), background-color var(--hero-ease), box-shadow var(--hero-ease);
 }
 
 .chat-wrapper--kiosk .bot-orb {
@@ -612,19 +635,33 @@
 
 .chat-wrapper--kiosk .chat-hero__logo { height: 48px; }
 
-.chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero { height: 64px; }
+/* Al conversar, robot, logo y subtítulo van en un contenedor blanco, como la caja del
+   chat: sobre el color de un producto se leen igual y el video (fondo blanco) no se recorta */
+.chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero {
+  height: 76px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(11, 93, 51, 0.14);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
 
-/* Al conversar el robot va en un círculo blanco: su video trae fondo blanco y,
-   sobre el color de un producto, sin el círculo se vería un recuadro */
 .chat-wrapper--kiosk.chat-wrapper--engaged .bot-orb {
-  left: max(0px, calc(50% - 170px));
-  top: 2px;
+  left: max(12px, calc(50% - 170px));
+  top: 7px;
   width: 60px;
   height: 60px;
   border-radius: 50%;
   overflow: hidden;
   background: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}
+
+[data-themed] .chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero__logo {
+  background: none;
+  padding: 0;
+  box-shadow: none;
+}
+
+.chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero__subtitle {
+  color: var(--text-muted);
 }
 
 .chat-wrapper--kiosk.chat-wrapper--engaged .bot-video {
@@ -633,8 +670,8 @@
 }
 
 .chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero__meta {
-  left: max(78px, calc(50% - 92px));
-  width: calc(100% - max(78px, calc(50% - 92px)));
+  left: max(86px, calc(50% - 92px));
+  width: calc(100% - max(86px, calc(50% - 92px)));
   height: 100%;
 }
 
@@ -675,57 +712,20 @@
   }
 }
 
-/* TELÉFONO: al conversar el robot se mete en una barra del color del producto
-   y el espacio que deja lo ocupa la vitrina (PhoneShowcase) */
+/* TELÉFONO: al conversar el robot grande se recoge y queda en los íconos de la
+   conversación; el espacio que deja lo ocupa la vitrina (PhoneShowcase) */
 .chat-wrapper--phone .chat-hero {
-  border-radius: 18px;
-  transition: height var(--hero-ease), background-color 0.8s ease;
-}
-
-.chat-wrapper--phone .bot-orb {
-  transition: left var(--hero-ease), top var(--hero-ease), width var(--hero-ease),
-    height var(--hero-ease), border-radius var(--hero-ease);
+  transition: height var(--hero-ease), opacity 0.35s ease, margin var(--hero-ease);
 }
 
 .chat-wrapper--phone.chat-wrapper--engaged .chat-hero {
-  height: 58px;
-  background: var(--theme-accent, var(--pinol-forest));
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
-}
-
-.chat-wrapper--phone.chat-wrapper--engaged .bot-orb {
-  top: 6px;
-  left: 8px;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  opacity: 0;
   overflow: hidden;
-  background: #FFFFFF;
-  animation: none;
-}
-
-.chat-wrapper--phone.chat-wrapper--engaged .bot-video {
-  mask-image: none;
-  transform: scale(1.25);
-}
-
-.chat-wrapper--phone.chat-wrapper--engaged .chat-hero__meta {
-  left: 66px;
-  width: calc(100% - 66px);
-}
-
-.chat-wrapper--phone.chat-wrapper--engaged .chat-hero__logo,
-.chat-wrapper--phone.chat-wrapper--engaged .chat-hero__subtitle {
-  display: none;
-}
-
-.chat-wrapper--phone.chat-wrapper--engaged .chat-hero__name {
-  display: block;
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: 19px;
-  font-weight: 800;
-  color: var(--theme-on-accent, #FFFFFF);
-  animation: msgIn 0.35s ease both;
+  pointer-events: none;
 }
 
 .chat-showcase {

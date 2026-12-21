@@ -62,7 +62,7 @@ Revisión manual:
 6. Abre un espacio y espera 25 segundos: el mosaico sigue cambiando de lugar.
 7. Escribe «Se llenó de grasa mi estufa»: la página y los botones se vuelven naranjas. Después escribe «¿Puedo mezclar Pinol con cloro?»: regresa el verde.
 8. Escribe «Tengo un perro y ensució el tapete»: la respuesta abre con «¡Qué gusto que tengas un perrito!» y recomienda Pinol El Original.
-9. Abre la página en tamaño de teléfono (por ejemplo, 390 × 844 en las herramientas del navegador) y toca el campo de texto: el robot pasa a la barra de arriba y aparece la tira de espacios. Toca «Cocina»: las sugerencias cambian a sus tips. Al recibir una recomendación, la tira cambia por la franja del producto.
+9. Abre la página en tamaño de teléfono (por ejemplo, 390 × 844 en las herramientas del navegador) y toca el campo de texto: el robot grande se recoge, queda como ícono de las respuestas y aparece la tira de espacios. Toca «Cocina»: las sugerencias cambian a sus tips. Al recibir una recomendación, la tira cambia por la franja del producto.
 
 ## 5. Errores comunes
 

@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-21 · El robot como ícono de las respuestas y cabecera blanca en la tablet (rama: `pin1000`)
+
+- **Entregado:** el ícono genérico del asistente en la conversación ahora es el robot, en un círculo blanco (`assets/alienAvatar.png`, un cuadro del video de saludo). En el teléfono se quitó la barra de color con el nombre y el robot: al conversar, el robot grande se recoge y el ícono de «escribiendo» o de la última respuesta se anima con el video del estado (pensando, trabajando, listo); los anteriores quedan fijos para no reproducir varios videos a la vez. En la tablet, al conversar, la cabecera (robot, logo y subtítulo) va en un contenedor blanco como la caja del chat, en lugar del círculo y la placa sueltos sobre el color.
+- **Verificación:** `npm test` (325 de 325) y `npm run build` sin errores. Recorrido en Chromium a 390 × 844, 820 × 1180 y 1280 × 800 sin errores de página, con fondo neutro, naranja y negro: la barra ya no aparece, hay un solo ícono animado y los demás son imagen.
+- **Por qué:** la barra repetía al robot y al nombre y ocupaba espacio en el teléfono.
+
+---
+
 ## 2026-12-21 · Color por producto, tono amable y nueva vista de teléfono (rama: `pin1000`)
 
 - **Entregado:**
@@ -11,7 +19,7 @@
   - Las respuestas abren reaccionando a lo que contó la persona («¡Qué gusto que tengas un perrito!»), recomiendan con «te recomiendo» y cierran con una frase ligera del producto (`replyTone.js`). Las alertas de seguridad siguen igual, sin bromas.
   - Una respuesta corta que completa la anterior («es de madera» tras «ensucié mi mesa con salsa») se entiende junto con ella.
   - Nueva regla: mesa de madera → Pinol El Original.
-  - Teléfono: al conversar, el robot pasa a una barra arriba; su lugar lo ocupa una tira de espacios que se desliza sola (al tocar uno, las sugerencias muestran sus tips) y, con la primera recomendación, una franja del producto con su botella (`PhoneShowcase.jsx`).
+  - Teléfono: al conversar, el robot pasa a una barra arriba (después se quitó; ver la entrada de arriba); su lugar lo ocupa una tira de espacios que se desliza sola (al tocar uno, las sugerencias muestran sus tips) y, con la primera recomendación, una franja del producto con su botella (`PhoneShowcase.jsx`).
   - El botón de voz conserva su ícono, pero toma el color del producto y tiene un anillo que late.
   - Cada tarjeta de tip y cada ficha de producto del chat llevan el color de su propio producto. El robot va en un círculo blanco para que su video no se vea como recuadro sobre el color.
   - `.gitignore` en la raíz con `*.xlsx` y `*.xls`: los archivos del cliente quedan fuera del repo.
