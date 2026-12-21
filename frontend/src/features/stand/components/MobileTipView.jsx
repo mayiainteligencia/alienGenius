@@ -1,6 +1,7 @@
 import { ALL_PINOL_CASES, PINOL_PRODUCTS } from "../../../data/pinolCatalog"
 import ChatInterface from "../../chat/components/ChatInterface"
 import { useChat } from "../../chat/hooks/useChat"
+import { themeFromMessages, themeVars } from "../../../utils/productTheme"
 import "./StandKioskExperience.css"
 
 export default function MobileTipView({ activeRecipe, onExitMobileMode, onConsultation }) {
@@ -18,8 +19,15 @@ export default function MobileTipView({ activeRecipe, onExitMobileMode, onConsul
     }**. ¿Quieres preguntarme otro uso de Pinol?`,
   })
 
+  const theme = themeFromMessages(mobileChat.messages)
+
   return (
-    <div className="mobile-tip-page">
+    <div
+      className="mobile-tip-page"
+      data-themed={theme ? "true" : undefined}
+      style={themeVars(theme)}
+    >
+      <div className="theme-backdrop" aria-hidden="true" />
       <header className="mobile-tip-header">
         <img src="/images/logo-pinol.svg" alt="Pinol" className="mobile-tip-header__logo" />
         {/* Solo en pantallas grandes: en un teléfono no hay vista de exhibidor */}

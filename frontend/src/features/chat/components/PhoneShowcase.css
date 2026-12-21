@@ -1,0 +1,145 @@
+/* TIRA DE ESPACIOS: se desliza sola y se detiene mientras el dedo está encima */
+.spaces-strip {
+  overflow: hidden;
+  border-radius: 16px;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.spaces-strip__track {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  padding: 2px 0;
+  animation: stripSlide 46s linear infinite;
+}
+
+.spaces-strip--paused .spaces-strip__track,
+.spaces-strip:hover .spaces-strip__track {
+  animation-play-state: paused;
+}
+
+/* La pista tiene la lista dos veces: recorrer la mitad deja todo como al inicio */
+@keyframes stripSlide {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 4px)); }
+}
+
+.spaces-strip__card {
+  position: relative;
+  width: 104px;
+  height: 78px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+.spaces-strip__card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.spaces-strip__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent 60%);
+}
+
+.spaces-strip__card span {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  z-index: 1;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.spaces-strip__card--active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 3px solid var(--pinol-gold);
+  border-radius: inherit;
+}
+
+/* FRANJA DEL PRODUCTO: colores del tema activo (utils/productTheme.js) */
+.product-band {
+  position: relative;
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px 12px 16px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--theme-bg, var(--pinol-forest)), var(--theme-bg-deep, var(--pinol-forest-deep)));
+  color: var(--theme-on-bg, #FFFFFF);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+  animation: bandIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes bandIn {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.product-band__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.product-band__kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  opacity: 0.85;
+}
+
+.product-band__name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.product-band__tagline {
+  font-size: 12.5px;
+  line-height: 1.3;
+  opacity: 0.92;
+}
+
+.product-band__bottle {
+  height: 92px;
+  width: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.3));
+  animation: bottleIn 0.6s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes bottleIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spaces-strip__track,
+  .product-band,
+  .product-band__bottle {
+    animation: none;
+  }
+  .spaces-strip {
+    overflow-x: auto;
+  }
+}

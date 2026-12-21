@@ -246,8 +246,21 @@
   font-size: clamp(18px, 1.9vw, 23px);
   font-weight: 800;
   letter-spacing: -0.4px;
-  color: var(--text-main);
+  color: var(--theme-on-bg, var(--text-main));
   line-height: 1.15;
+  transition: color 0.8s ease;
+}
+
+/* Con color de producto, el logo verde va sobre una placa blanca para no perderse */
+[data-themed] .stand-section-logo {
+  background: #FFFFFF;
+  padding: 4px 8px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+[data-themed] .spaces-photo-grid {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 /* CONTENEDOR DE MOSAICO + OVERLAY FLOTANTE */
@@ -292,7 +305,7 @@
 }
 
 .space-photo-card--active {
-  box-shadow: inset 0 0 0 2px rgba(245, 183, 0, 0.9), 0 6px 16px rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 0 0 2px var(--theme-accent, rgba(245, 183, 0, 0.9)), 0 6px 16px rgba(0, 0, 0, 0.16);
 }
 
 .space-photo-card__img {
@@ -632,13 +645,13 @@
   border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
-  background: var(--pinol-forest);
-  color: #FFFFFF;
-  transition: background 0.18s ease;
+  background: var(--card-accent, var(--pinol-forest));
+  color: var(--card-on-accent, #FFFFFF);
+  transition: filter 0.18s ease;
 }
 
 .case-card__ask-btn:hover {
-  background: var(--green-dark);
+  filter: brightness(0.9);
 }
 
 /* OVERLAY QR AMPLIADO */
@@ -710,6 +723,12 @@
 /* ==========================================================================
    VISTA MÓVIL LIGERA (?modo=movil DESDE ESCANEO QR)
    ========================================================================== */
+/* Por encima del fondo de color, que es fijo */
+.mobile-tip-page > :not(.theme-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
 .mobile-tip-page {
   max-width: 480px;
   margin: 0 auto;
@@ -839,8 +858,8 @@
     min-height: 46px;
     padding: 11px 18px;
     border-radius: 999px;
-    background: linear-gradient(135deg, var(--pinol-forest), var(--green-dark));
-    color: #FFFFFF;
+    background: var(--theme-accent, linear-gradient(135deg, var(--pinol-forest), var(--green-dark)));
+    color: var(--theme-on-accent, #FFFFFF);
     font-size: 13px;
     font-weight: 800;
     box-shadow: 0 10px 28px rgba(11, 93, 51, 0.35);

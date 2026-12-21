@@ -64,6 +64,45 @@
   mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, black 30%, transparent 100%);
 }
 
+/* COLOR DEL PRODUCTO (utils/productTheme.js)
+   Registrar los colores permite animar el degradado de un producto a otro */
+@property --theme-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #FFFFFF;
+}
+
+@property --theme-bg-deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #FFFFFF;
+}
+
+.theme-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(140% 110% at 50% 0%, var(--theme-bg) 35%, var(--theme-bg-deep) 100%);
+  opacity: 0;
+  transition: opacity 0.8s ease, --theme-bg 0.8s ease, --theme-bg-deep 0.8s ease;
+}
+
+[data-themed] .theme-backdrop { opacity: 1; }
+
+.bg-orb,
+.bg-grid,
+#tsparticles {
+  transition: opacity 0.8s ease;
+}
+
+[data-themed] .bg-orb,
+[data-themed] .bg-grid {
+  opacity: 0;
+}
+
+[data-themed] #tsparticles { opacity: 0.35; }
+
 .inactivity-toast {
   position: fixed;
   bottom: 20px;
@@ -106,6 +145,23 @@
 
 .footer strong {
   color: var(--pinol-forest);
+}
+
+[data-themed] .footer {
+  color: var(--theme-on-bg);
+  background: transparent;
+  border-top-color: transparent;
+}
+
+[data-themed] .footer strong { color: var(--theme-on-bg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-backdrop,
+  .bg-orb,
+  .bg-grid,
+  #tsparticles {
+    transition: none;
+  }
 }
 
 @media (min-width: 900px) {

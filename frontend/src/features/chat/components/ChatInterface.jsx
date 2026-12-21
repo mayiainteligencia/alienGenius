@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from "react"
 import { useChat, CHAT_STATES, VOICE_TURNS } from "../hooks/useChat"
 import { QUICK_QUESTIONS } from "../../../constants/quickQuestions"
+import { PRODUCT_THEMES } from "../../../data/productThemes"
 import alienGenius from "../../../assets/alienGenius.png"
 import caraSaludo from "../../../assets/caraSaludo.mp4"
 import alienThinker from "../../../assets/alienThinker.mp4"
@@ -20,8 +21,8 @@ const BotAvatar = () => (
 const UserAvatar = () => (
   <div className="avatar avatar--user" aria-hidden="true">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="8" r="4" stroke="#fff" strokeWidth="2" />
-      <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="2" />
+      <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   </div>
 )
@@ -35,13 +36,18 @@ const renderFormattedText = (text = "") =>
     )
   )
 
+// Las sugerencias pueden ser texto o { label, prompt } (título corto y pregunta completa)
+const toQuickPrompt = (q) => (typeof q === "string" ? { label: q, prompt: q } : q)
+
 // Ficha ligera y minimalista: foto real de la botella Pinol + tip/dosis corta
 const MinimalProductCard = ({ product, recipeSummary, safetyAlert }) => {
   const [imgFailed, setImgFailed] = useState(false)
   if (!product) return null
+  // Cada ficha lleva el color de su producto, aunque después se hable de otro
+  const accent = PRODUCT_THEMES[product.id]?.accent
 
   return (
-    <div className="bot-product-card">
+    <div className="bot-product-card" style={accent ? { "--card-accent": accent } : undefined}>
       <div className="bot-product-card__media">
         {product.image && !imgFailed ? (
           <img
@@ -78,6 +84,9 @@ export const VIDEO_MAP = {
 export default function ChatInterface({
   chat: externalChat,
   variant = "kiosk", // 'kiosk' | 'mobile'
+  // En el teléfono el robot se reduce a una barra al conversar y deja lugar a `showcase`
+  layout = "default", // 'default' | 'phone'
+  showcase = null,
   quickPrompts = QUICK_QUESTIONS,
   channelName = "Exhibidor Pinol",
   showHeader = true,
@@ -150,7 +159,9 @@ export default function ChatInterface({
 
   return (
     <div
-      className={`chat-wrapper chat-wrapper--${variant} ${engaged ? "chat-wrapper--engaged" : ""}`}
+      className={`chat-wrapper chat-wrapper--${variant} ${
+        layout === "phone" ? "chat-wrapper--phone" : ""
+      } ${engaged ? "chat-wrapper--engaged" : ""}`}
     >
       {/* OVERLAY CONVERSACIÓN POR VOZ */}
       {voiceMode && (
@@ -235,9 +246,12 @@ export default function ChatInterface({
               <img src={alienGenius} alt="AlEn Genius" className="chat-hero__logo" />
             )}
             <p className="chat-hero__subtitle">Tu experto en los +1,000 usos cotidianos de Pinol</p>
+            {layout === "phone" && <strong className="chat-hero__name">AlEn Genius</strong>}
           </div>
         </div>
       )}
+
+      {showcase && engaged && <div className="chat-showcase">{showcase}</div>}
 
       {/* CAJA DE CONVERSACIÓN */}
       <div className="chat-box">
@@ -271,14 +285,14 @@ export default function ChatInterface({
 
         {quickPrompts?.length > 0 && (
           <div className="chat-quick">
-            {quickPrompts.map((q, i) => (
+            {quickPrompts.map(toQuickPrompt).map((q) => (
               <button
-                key={i}
+                key={q.prompt}
                 type="button"
                 className="quick-btn"
-                onClick={() => sendMessage(q, channelName)}
+                onClick={() => sendMessage(q.prompt, channelName)}
               >
-                {q}
+                {q.label}
               </button>
             ))}
           </div>

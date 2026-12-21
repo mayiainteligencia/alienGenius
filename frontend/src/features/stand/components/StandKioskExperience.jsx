@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react"
 import { PINOL_SPACES, PINOL_PRODUCTS } from "../../../data/pinolCatalog"
+import { PRODUCT_THEMES } from "../../../data/productThemes"
 import { encodeQrMatrix } from "../../../utils/qrEncoder"
 import ChatInterface from "../../chat/components/ChatInterface"
 import { useTileRotation } from "../hooks/useTileRotation"
@@ -227,10 +228,15 @@ export default function StandKioskExperience({
                     {openSpace.cases.map((caseItem) => {
                       const product = PINOL_PRODUCTS[caseItem.productId]
                       const isActive = activeRecipe?.useId === caseItem.id
+                      const productTheme = PRODUCT_THEMES[caseItem.productId]
                       return (
                         <article
                           key={caseItem.id}
                           className={`case-card ${isActive ? "case-card--active" : ""}`}
+                          style={{
+                            "--card-accent": productTheme.accent,
+                            "--card-on-accent": productTheme.onAccent,
+                          }}
                         >
                           <div className="case-card__top">
                             <span className="case-card__num">Uso {caseItem.useNumber}</span>

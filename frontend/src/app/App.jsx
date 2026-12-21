@@ -6,6 +6,7 @@ import { useCampaignState } from "../hooks/useCampaignState"
 import { useIsPhone } from "../hooks/useIsPhone"
 import PhoneAssistantView from "../features/chat/components/PhoneAssistantView"
 import { useChat } from "../features/chat/hooks/useChat"
+import { themeFromMessages, themeVars } from "../utils/productTheme"
 import "./App.css"
 
 const STAND_GREETING =
@@ -42,6 +43,9 @@ function App() {
 
   recipeSyncRef.current = updateRecipeFromConsultation
 
+  // La página toma el color del producto del que se está hablando; el reinicio la regresa al verde
+  const theme = themeFromMessages(standChat.messages)
+
   // Vista móvil directa cuando un visitante escanea el QR con su teléfono (?modo=movil)
   if (isMobileQrMode) {
     return (
@@ -68,7 +72,8 @@ function App() {
   }
 
   return (
-    <div className="app">
+    <div className="app" data-themed={theme ? "true" : undefined} style={themeVars(theme)}>
+      <div className="theme-backdrop" aria-hidden="true" />
       <div className="bg-orb bg-orb--top-left" />
       <div className="bg-orb bg-orb--top-right" />
       <div className="bg-orb bg-orb--bottom" />
