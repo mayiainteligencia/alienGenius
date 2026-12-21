@@ -246,21 +246,9 @@
   font-size: clamp(18px, 1.9vw, 23px);
   font-weight: 800;
   letter-spacing: -0.4px;
-  color: var(--theme-on-bg, var(--text-main));
+  color: var(--text-main);
   line-height: 1.15;
   transition: color 0.8s ease;
-}
-
-/* Con color de producto, el logo verde va sobre una placa blanca para no perderse */
-[data-themed] .stand-section-logo {
-  background: #FFFFFF;
-  padding: 4px 8px;
-  height: 34px;
-  border-radius: 8px;
-}
-
-[data-themed] .spaces-photo-grid {
-  background: rgba(255, 255, 255, 0.24);
 }
 
 /* CONTENEDOR DE MOSAICO + OVERLAY FLOTANTE */
@@ -305,7 +293,11 @@
 }
 
 .space-photo-card--active {
-  box-shadow: inset 0 0 0 2px var(--theme-accent, rgba(245, 183, 0, 0.9)), 0 6px 16px rgba(0, 0, 0, 0.16);
+  /* Borde y halo del color del producto del que se habla; sin producto, dorado */
+  box-shadow:
+    inset 0 0 0 2px var(--theme-accent, rgba(245, 183, 0, 0.9)),
+    0 0 22px -2px color-mix(in srgb, var(--theme-glow, #F5B700) 60%, transparent),
+    0 6px 16px rgba(0, 0, 0, 0.12);
 }
 
 .space-photo-card__img {

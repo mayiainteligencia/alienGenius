@@ -56,11 +56,16 @@ const toQuickPrompt = (q) => (typeof q === "string" ? { label: q, prompt: q } : 
 const MinimalProductCard = ({ product, recipeSummary, safetyAlert }) => {
   const [imgFailed, setImgFailed] = useState(false)
   if (!product) return null
-  // Cada ficha lleva el color de su producto, aunque después se hable de otro
-  const accent = PRODUCT_THEMES[product.id]?.accent
+  // Cada ficha lleva el color de su producto, aunque después se hable de otro.
+  // Brilla con ese color, salvo junto a una alerta: una alerta no se festeja con colores.
+  const theme = PRODUCT_THEMES[product.id]
+  const lit = Boolean(theme && !safetyAlert)
 
   return (
-    <div className="bot-product-card" style={accent ? { "--card-accent": accent } : undefined}>
+    <div
+      className={`bot-product-card${lit ? " bot-product-card--lit" : ""}`}
+      style={theme ? { "--card-accent": theme.accent, "--card-glow": theme.glow } : undefined}
+    >
       <div className="bot-product-card__media">
         {product.image && !imgFailed ? (
           <img

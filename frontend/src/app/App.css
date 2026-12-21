@@ -27,7 +27,7 @@
   height: 520px;
   top: -210px;
   left: -150px;
-  background: radial-gradient(circle, rgba(168, 240, 200, 0.62) 0%, rgba(11, 93, 51, 0.08) 70%, transparent 100%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--orb-a) 62%, transparent) 0%, color-mix(in srgb, var(--orb-a-edge) 8%, transparent) 70%, transparent 100%);
   animation: drift 20s ease-in-out infinite alternate;
 }
 
@@ -36,7 +36,7 @@
   height: 420px;
   top: -110px;
   right: -110px;
-  background: radial-gradient(circle, rgba(255, 248, 221, 0.85) 0%, rgba(245, 183, 0, 0.09) 55%, transparent 75%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--orb-b) 85%, transparent) 0%, color-mix(in srgb, var(--orb-b-edge) 9%, transparent) 55%, transparent 75%);
   animation: drift 16s 4s ease-in-out infinite alternate-reverse;
 }
 
@@ -46,7 +46,7 @@
   bottom: -150px;
   left: 50%;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse, rgba(168, 240, 200, 0.28) 0%, transparent 70%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--orb-a) 28%, transparent) 0%, transparent 70%);
 }
 
 @keyframes drift {
@@ -59,13 +59,16 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image: radial-gradient(circle, rgba(11, 93, 51, 0.1) 1px, transparent 1px);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--dot) 10%, transparent) 1px, transparent 1px);
   background-size: 32px 32px;
   mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, black 30%, transparent 100%);
 }
 
 /* COLOR DEL PRODUCTO (utils/productTheme.js)
-   Registrar los colores permite animar el degradado de un producto a otro */
+   El fondo sigue siendo el de siempre (blanco, orbes, puntos y partículas); con un producto
+   solo cambian sus colores al `glow` de la familia y aparece un velo tenue arriba.
+   Registrar los colores permite animarlos de un producto a otro; los valores iniciales
+   son los verdes y el dorado del fondo neutro. */
 @property --theme-bg {
   syntax: "<color>";
   inherits: true;
@@ -78,30 +81,79 @@
   initial-value: #FFFFFF;
 }
 
+@property --theme-wash {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #FFFFFF;
+}
+
+@property --orb-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #A8F0C8;
+}
+
+@property --orb-a-edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0B5D33;
+}
+
+@property --orb-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #FFF8DD;
+}
+
+@property --orb-b-edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #F5B700;
+}
+
+@property --dot {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0B5D33;
+}
+
+[data-themed] {
+  --orb-a: color-mix(in srgb, var(--theme-glow) 55%, #FFFFFF);
+  --orb-a-edge: var(--theme-glow);
+  --orb-b: color-mix(in srgb, var(--theme-glow) 35%, #FFF8DD);
+  --orb-b-edge: var(--theme-glow);
+  --dot: var(--theme-glow);
+}
+
 .theme-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(140% 110% at 50% 0%, var(--theme-bg) 35%, var(--theme-bg-deep) 100%);
+  background: radial-gradient(120% 80% at 50% 0%, var(--theme-wash) 0%, transparent 70%);
   opacity: 0;
-  transition: opacity 0.8s ease, --theme-bg 0.8s ease, --theme-bg-deep 0.8s ease;
+  transition: opacity 0.8s ease, --theme-wash 0.8s ease;
 }
 
 [data-themed] .theme-backdrop { opacity: 1; }
 
-.bg-orb,
-.bg-grid,
+.bg-orb {
+  transition: --orb-a 0.8s ease, --orb-a-edge 0.8s ease, --orb-b 0.8s ease, --orb-b-edge 0.8s ease;
+}
+
+.bg-grid {
+  transition: --dot 0.8s ease;
+}
+
 #tsparticles {
-  transition: opacity 0.8s ease;
+  animation: particles-in 0.8s ease;
 }
 
-[data-themed] .bg-orb,
-[data-themed] .bg-grid {
-  opacity: 0;
+/* Al cambiar de familia las partículas se vuelven a crear: aparecen en lugar de saltar */
+@keyframes particles-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-
-[data-themed] #tsparticles { opacity: 0.35; }
 
 .inactivity-toast {
   position: fixed;
@@ -147,21 +199,14 @@
   color: var(--pinol-forest);
 }
 
-[data-themed] .footer {
-  color: var(--theme-on-bg);
-  background: transparent;
-  border-top-color: transparent;
-}
-
-[data-themed] .footer strong { color: var(--theme-on-bg); }
-
 @media (prefers-reduced-motion: reduce) {
   .theme-backdrop,
   .bg-orb,
-  .bg-grid,
-  #tsparticles {
+  .bg-grid {
     transition: none;
   }
+
+  #tsparticles { animation: none; }
 }
 
 @media (min-width: 900px) {

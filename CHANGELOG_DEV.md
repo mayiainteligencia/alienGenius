@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-21 · Fondo original teñido por familia y ficha con resplandor (rama: `pin1000`)
+
+- **Entregado:** al hablar de un producto, el fondo ya no se vuelve un bloque de color: sigue blanco, con sus orbes, puntos y partículas, que cambian al color de la familia con una transición de 0.8 s, y un velo tenue arriba. Cada tema tiene un `glow` (color vivo para luz sobre blanco; en Fragancias Finas es el dorado). La ficha del producto en el chat brilla con su color al aparecer, excepto si trae una alerta, y el azulejo activo del mosaico tiene un halo del color. Se quitaron las placas blancas de los logos y el texto claro sobre color, que ya no hacen falta. La franja del producto en el teléfono sigue siendo de color sólido.
+- **También:** `ParticlesBackground` se volvía a crear en cada render de `App` (cada mensaje o segundo del aviso de reinicio); ahora solo se recrea al cambiar de familia.
+- **Verificación:** `npm test` (329 de 329; incluye contraste ≥ 4.5 del texto de la página sobre el velo de cada tema) y `npm run build` sin errores. Capturas en Chromium a 1280 × 800 (neutro, Vidrios, Cocina, Fragancias Finas) y 390 × 844 (Vidrios).
+- **Por qué:** el color sólido se veía pesado y perdía la estética del fondo original.
+- **Nota:** el gris secundario (`--text-muted`) apenas llega a 4.58:1 sobre blanco; con tema, el subtítulo del robot usa `#4E6F5F` para seguir arriba de 4.5.
+
+---
+
 ## 2026-12-21 · La voz solo responde en modo voz (rama: `pin1000`)
 
 - **Entregado:** el asistente lee sus respuestas en voz alta solo si la persona entró con el botón de voz. Las preguntas escritas o los botones de sugerencias responden en silencio (`useChat.js`).

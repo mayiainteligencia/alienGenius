@@ -6,7 +6,7 @@ import { useCampaignState } from "../hooks/useCampaignState"
 import { useIsPhone } from "../hooks/useIsPhone"
 import PhoneAssistantView from "../features/chat/components/PhoneAssistantView"
 import { useChat } from "../features/chat/hooks/useChat"
-import { themeFromMessages, themeVars } from "../utils/productTheme"
+import { particleColors, themeFromMessages, themeVars } from "../utils/productTheme"
 import "./App.css"
 
 const STAND_GREETING =
@@ -79,7 +79,7 @@ function App() {
       <div className="bg-orb bg-orb--bottom" />
       <div className="bg-grid" />
 
-      <ParticlesBackground />
+      <ParticlesBackground colors={particleColors(theme)} />
 
       {inactivityCountdown !== null && (
         <div

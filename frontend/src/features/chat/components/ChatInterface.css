@@ -97,18 +97,13 @@
 
 .chat-hero__subtitle {
   font-size: 12.5px;
-  color: var(--theme-on-bg, var(--text-muted));
+  color: var(--text-muted);
   line-height: 1.35;
   transition: color 0.8s ease;
 }
 
-/* Con color de producto el logo (verde y negro) va sobre una placa blanca para leerse */
-[data-themed] .chat-hero__logo {
-  background: #FFFFFF;
-  padding: 4px 10px;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
-}
+/* Sobre el velo de color, --text-muted ya no llega a 4.5:1 (productTheme.test.js) */
+[data-themed] .chat-hero__subtitle { color: #4E6F5F; }
 
 /* CAJA DE CHAT */
 .chat-box {
@@ -240,6 +235,44 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/* SOMBRA ILUMINADA: la ficha brilla con el color de su familia (no en una alerta) */
+.bot-product-card--lit {
+  background: color-mix(in srgb, var(--card-glow) 6%, #FFFFFF);
+  border-color: color-mix(in srgb, var(--card-glow) 35%, transparent);
+  border-left-color: var(--card-accent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--card-glow) 20%, transparent),
+    0 10px 28px -8px color-mix(in srgb, var(--card-glow) 55%, transparent);
+  animation: card-glow-in 0.7s ease-out;
+}
+
+.bot-product-card--lit .bot-product-card__img {
+  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--card-glow) 45%, transparent));
+}
+
+/* El halo se enciende con un destello y se asienta */
+@keyframes card-glow-in {
+  0% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--card-glow) 0%, transparent),
+      0 10px 28px -8px color-mix(in srgb, var(--card-glow) 0%, transparent);
+  }
+  55% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--card-glow) 30%, transparent),
+      0 12px 38px -4px color-mix(in srgb, var(--card-glow) 75%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--card-glow) 20%, transparent),
+      0 10px 28px -8px color-mix(in srgb, var(--card-glow) 55%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bot-product-card--lit { animation: none; }
 }
 
 .bot-product-card__media {
@@ -652,12 +685,6 @@
   border-radius: 50%;
   overflow: hidden;
   background: #FFFFFF;
-}
-
-[data-themed] .chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero__logo {
-  background: none;
-  padding: 0;
-  box-shadow: none;
 }
 
 .chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero__subtitle {

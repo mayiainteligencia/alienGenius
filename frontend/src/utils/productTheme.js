@@ -20,6 +20,21 @@ export const themeFromMessages = (messages = []) => {
   return product ? { id: product.id, ...PRODUCT_THEMES[product.id] } : null
 }
 
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+
+// Mezcla dos colores #RRGGBB: t = 0 da `a`, t = 1 da `b`
+export const mixHex = (a, b, t) => {
+  const cb = channels(b)
+  return `#${channels(a)
+    .map((v, i) => Math.round(v + (cb[i] - v) * t).toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase()}`
+}
+
+// Velo del fondo: apenas un 12 % del color del producto sobre blanco, para que el texto
+// oscuro de la página se siga leyendo (revisado en productTheme.test.js)
+export const themeWash = (theme) => mixHex(theme.glow, "#FFFFFF", 0.88)
+
 // Variables CSS del tema; sin tema, los estilos usan sus valores de siempre
 export const themeVars = (theme) =>
   theme
@@ -29,12 +44,25 @@ export const themeVars = (theme) =>
         "--theme-on-bg": theme.onBg,
         "--theme-accent": theme.accent,
         "--theme-on-accent": theme.onAccent,
+        "--theme-glow": theme.glow,
+        "--theme-wash": themeWash(theme),
       }
     : {}
 
+// Colores de las partículas del fondo; null deja los verdes de siempre
+export const particleColors = (theme) =>
+  theme
+    ? [
+        theme.glow,
+        mixHex(theme.glow, "#FFFFFF", 0.35),
+        mixHex(theme.glow, "#FFFFFF", 0.7),
+        mixHex(theme.glow, "#000000", 0.2),
+      ]
+    : null
+
 const luminance = (hex) => {
-  const [r, g, b] = [1, 3, 5]
-    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  const [r, g, b] = channels(hex)
+    .map((v) => v / 255)
     .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
