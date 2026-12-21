@@ -1,9 +1,9 @@
 import { resolvePinolConsultation } from "./pinolAdvisorEngine"
 
-export const getBotConsultation = async (userMessage) => {
+export const getBotConsultation = async (userMessage, { previousMessage = "" } = {}) => {
   // Latencia natural breve para lucir las animaciones del robot 3D (THINKING -> WORKING -> SUCCESS)
   await new Promise((resolve) => setTimeout(resolve, 680))
-  return resolvePinolConsultation(userMessage)
+  return resolvePinolConsultation(userMessage, { previousMessage })
 }
 
 export const getBotResponse = async (userMessage) => {

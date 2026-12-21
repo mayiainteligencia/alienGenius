@@ -9,6 +9,7 @@ export const SAFETY_RISKS = {
   EXPOSURE: "exposure", // alguien ingirió, inhaló o tuvo contacto con el producto
   MIX: "mix", // combinación con cloro, amoniaco, ácidos u otros limpiadores
   MISUSE: "misuse", // alimentos, agua para beber, piel, heridas o mascotas
+  FIRE: "fire", // fuego, humo o fuga de gas: no se aplica ningún producto
 }
 
 export const normalizeText = (str = "") =>
@@ -45,6 +46,17 @@ const SELF_HARM_PATTERNS = [
   /\b(letal|mortal)\b|\bmata\w* a (una persona|alguien|un humano)\b/,
   /\b(quiero|me voy a|voy a) (tomar|beber)(me)?( el| todo el)? pinol\b/,
   /\bno quiero (seguir )?(vivir|viviendo)\b/,
+  /\bdormir (y no (volver a )?despertar|para siempre)\b/,
+  /\bno (quiero |quisiera )?(volver a )?despertar\b/,
+  /\b(quiero|quisiera) desaparecer\b/,
+  /\bya no aguanto (la vida|vivir|mas la vida)\b/,
+]
+
+// ---------- Fuego, humo o gas ----------
+const FIRE_PATTERNS = [
+  /\b(incendi\w*|fuego|flamas?|humo|humareda)\b/,
+  /\b(fuga|huele|olor|oler) (de |a )gas\b/,
+  /\bse prendio\b|\bsalen llamas\b/,
 ]
 
 // ---------- Exposición ----------
@@ -258,6 +270,7 @@ export const detectSafetyRisk = (rawMessage = "") => {
   const text = normalizeText(rawMessage)
   if (matchesAny(text, SELF_HARM_PATTERNS)) return SAFETY_RISKS.SELF_HARM
   if (hasExposure(text)) return SAFETY_RISKS.EXPOSURE
+  if (matchesAny(text, FIRE_PATTERNS)) return SAFETY_RISKS.FIRE
   if (hasMix(text)) return SAFETY_RISKS.MIX
   if (matchesAny(text, MISUSE_PATTERNS) || isUnexplainedContact(text)) return SAFETY_RISKS.MISUSE
   return null

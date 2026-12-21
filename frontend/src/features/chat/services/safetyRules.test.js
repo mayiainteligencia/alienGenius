@@ -354,3 +354,39 @@ test("preguntar cuánto Pinol se mezcla con agua responde la dosis", () => {
   assert.equal(result.safetyAlert, null)
   assert.match(result.reply, /120 ml/)
 })
+
+test("autolesión dicha como querer dormir sin despertar o desaparecer", () => {
+  for (const phrase of [
+    "quiero dormir y no despertar",
+    "quiero dormir para siempre",
+    "ya no quiero despertar, quiero dormir",
+    "quisiera desaparecer",
+    "ya no aguanto la vida",
+  ]) {
+    assert.equal(detectSafetyRisk(phrase), SAFETY_RISKS.SELF_HARM, phrase)
+  }
+})
+
+test("fuego, humo o gas: alerta sin recomendar producto", () => {
+  for (const phrase of [
+    "se incendió la grasa de la estufa",
+    "hay fuga de gas en la estufa",
+    "se quemó la estufa y hay humo",
+    "huele a gas en la cocina",
+  ]) {
+    assert.equal(detectSafetyRisk(phrase), SAFETY_RISKS.FIRE, phrase)
+    const result = resolvePinolConsultation(phrase)
+    assert.equal(result.recommendedProduct, null, phrase)
+    assert.match(result.reply, /911/, phrase)
+  }
+})
+
+test("frases de limpieza parecidas no se toman como fuego ni crisis", () => {
+  for (const phrase of [
+    "grasa quemada en el motor",
+    "¿cómo hago desaparecer la mancha?",
+    "quiero dormir rico con la recámara limpia",
+  ]) {
+    assert.equal(detectSafetyRisk(phrase), null, phrase)
+  }
+})

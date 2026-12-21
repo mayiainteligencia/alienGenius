@@ -30,6 +30,8 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
   const voiceModeRef = useRef(false)
   // Aumenta en cada reinicio: lo que quedó pendiente de la sesión anterior se descarta
   const sessionRef = useRef(0)
+  // Última pregunta del usuario: permite entender una respuesta corta como «es de madera»
+  const lastQuestionRef = useRef("")
 
   const { listening, startListening, stopListening, speak, cancelSpeak, supported } = useSpeech({
     onResult: (transcript) => sendMessageRef.current?.(transcript, `${defaultChannel} · Voz`),
@@ -63,7 +65,9 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
       }, 320)
 
       try {
-        const result = await getBotConsultation(cleanInput)
+        const previousMessage = lastQuestionRef.current
+        lastQuestionRef.current = cleanInput
+        const result = await getBotConsultation(cleanInput, { previousMessage })
         clearTimeout(workTimer)
         if (session !== sessionRef.current) return
         setTyping(false)
@@ -74,6 +78,9 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
           safetyAlert: result.safetyAlert,
           recipeSummary: result.recipeSummary,
           matchedSurface: result.matchedSurface,
+          useId: result.useId,
+          isFallback: Boolean(result.isFallback),
+          subdued: Boolean(result.subdued),
         })
         setMessages((prev) => [...prev, botMsg])
 
@@ -135,6 +142,7 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
 
   const resetConversation = useCallback(() => {
     sessionRef.current += 1
+    lastQuestionRef.current = ""
     voiceModeRef.current = false
     stopListening()
     cancelSpeak()
