@@ -28,7 +28,6 @@ function App() {
     isMobileQrMode,
     setIsMobileQrMode,
     sessionId,
-    isSessionActive,
     selectedSpaceId,
     selectSpace,
     activeRecipe,
@@ -101,7 +100,6 @@ function App() {
         <StandKioskExperience
           key={sessionId}
           standChat={standChat}
-          isSessionActive={isSessionActive}
           selectedSpaceId={selectedSpaceId}
           onSelectSpace={selectSpace}
           onSelectCase={updateRecipeFromCase}
@@ -111,7 +109,7 @@ function App() {
 
       <footer className="footer">
         <p>
-          Propuesta Exhibidor Campaña Abril · <strong>Pinol +1,000 Usos × AlEn Genius</strong> 🌿
+          Propuesta Exhibidor · <strong>Pinol +1,000 Usos × AlEn Genius</strong> 🌿
         </p>
       </footer>
     </div>

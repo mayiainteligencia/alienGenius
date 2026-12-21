@@ -75,7 +75,6 @@ const ArrowRightIcon = () => (
 
 export default function StandKioskExperience({
   standChat,
-  isSessionActive = false,
   selectedSpaceId,
   onSelectSpace,
   onSelectCase,
@@ -84,7 +83,7 @@ export default function StandKioskExperience({
   const assistantSectionRef = useRef(null)
   const [openSpaceId, setOpenSpaceId] = useState(null)
   const [qrExpanded, setQrExpanded] = useState(false)
-  const { order, previous, turn } = useTileRotation(SPACE_IDS, isSessionActive)
+  const { order, previous, turn } = useTileRotation(SPACE_IDS)
 
   const openSpace = PINOL_SPACES.find((s) => s.id === openSpaceId) || null
   const activeSpaceName =

@@ -4,6 +4,21 @@
 
 ---
 
+## 2026-12-21 · El mosaico se mueve también durante la sesión (rama: `pin1000`)
+
+- **Entregado:**
+  - Los azulejos siguen cambiando de lugar cada 25 segundos aunque alguien esté usando la pantalla. Antes se detenían con la primera interacción.
+  - El pie de página en pantallas angostas ya no menciona el mes de la campaña.
+- **Decisiones rápidas:**
+  - En la demo se muestra el exhibidor mientras se usa, y casi nunca queda en reposo el tiempo suficiente para ver el movimiento. Se acepta el riesgo de que un azulejo cambie justo cuando alguien va a tocarlo.
+  - Sigue sin haber movimiento si el dispositivo pide reducir animaciones.
+- **Verificado con:**
+  - `npm test` (298 de 298) y `npm run build` sin errores.
+- **Pendientes:**
+  - [ ] Antes del piloto con público, decidir si se pausa el intercambio mientras el puntero o el dedo está sobre un azulejo.
+
+---
+
 ## 2026-12-17 · Vista de teléfono con solo el asistente (rama: `pin1000`)
 
 - **Entregado:**
