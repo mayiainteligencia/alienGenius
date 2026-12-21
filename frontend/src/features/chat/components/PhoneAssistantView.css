@@ -1,12 +1,20 @@
 .phone-assistant {
   position: relative;
   z-index: 2;
-  height: 100dvh;
-  min-height: 480px;
+  /* Alto visible, sin la parte que tapa el teclado (hooks/useKeyboardViewport.js) */
+  height: var(--phone-height, 100dvh);
   padding: 12px;
 }
 
 .phone-assistant .chat-wrapper--kiosk { height: 100%; }
+
+/* Mientras se escribe, la franja del producto o la tira de espacios se ocultan y el chat
+   usa ese espacio (data-keyboard lo pone hooks/useKeyboardViewport.js) */
+.phone-assistant[data-keyboard] .chat-showcase { display: none; }
+
+/* En pantallas chicas App.css oculta los puntos; en esta vista sí van, con el color del tema */
+.phone-assistant .bg-grid { display: block; }
+
 
 /* Con menos de 16px, Safari en iPhone acerca la página al tocar el campo */
 .phone-assistant .chat-input,

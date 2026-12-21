@@ -240,8 +240,8 @@
 /* SOMBRA ILUMINADA: la ficha brilla con el color de su familia (no en una alerta) */
 .bot-product-card--lit {
   background: color-mix(in srgb, var(--card-glow) 6%, #FFFFFF);
-  border-color: color-mix(in srgb, var(--card-glow) 35%, transparent);
-  border-left-color: var(--card-accent);
+  /* El halo ya dice el color: sin la franja gruesa de la izquierda */
+  border: 1px solid color-mix(in srgb, var(--card-glow) 35%, transparent);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--card-glow) 20%, transparent),
     0 10px 28px -8px color-mix(in srgb, var(--card-glow) 55%, transparent);
@@ -675,6 +675,20 @@
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(11, 93, 51, 0.14);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* SOMBRA ILUMINADA: con un producto, la caja del chat y la cabecera brillan con el color
+   de la familia, como el mosaico y la ficha del producto (tablet y teléfono) */
+.chat-wrapper--kiosk .chat-box {
+  transition: border-color 0.8s ease, box-shadow 0.8s ease;
+}
+
+[data-themed] .chat-wrapper--kiosk .chat-box,
+[data-themed] .chat-wrapper--kiosk.chat-wrapper--engaged .chat-hero {
+  border-color: color-mix(in srgb, var(--theme-glow) 35%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--theme-glow) 20%, transparent),
+    0 14px 40px -10px color-mix(in srgb, var(--theme-glow) 55%, transparent);
 }
 
 .chat-wrapper--kiosk.chat-wrapper--engaged .bot-orb {

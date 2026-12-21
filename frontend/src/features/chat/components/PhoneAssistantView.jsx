@@ -1,9 +1,11 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
+import ParticlesBackground from "../../../components/ui/ParticlesBackground/ParticlesBackground"
 import ChatInterface from "./ChatInterface"
 import PhoneShowcase from "./PhoneShowcase"
 import { useChat } from "../hooks/useChat"
+import { useKeyboardViewport } from "../hooks/useKeyboardViewport"
 import { QUICK_QUESTIONS } from "../../../constants/quickQuestions"
-import { activeProductFromMessages, themeFromMessages, themeVars } from "../../../utils/productTheme"
+import { activeProductFromMessages, particleColors, themeFromMessages, themeVars } from "../../../utils/productTheme"
 import "./PhoneAssistantView.css"
 
 const PHONE_GREETING =
@@ -15,6 +17,8 @@ const PHONE_GREETING =
 export default function PhoneAssistantView() {
   const chat = useChat({ defaultChannel: "Móvil", greeting: PHONE_GREETING })
   const [selectedSpace, setSelectedSpace] = useState(null)
+  const viewRef = useRef(null)
+  useKeyboardViewport(viewRef)
 
   const theme = themeFromMessages(chat.messages)
   const product = activeProductFromMessages(chat.messages)
@@ -26,17 +30,22 @@ export default function PhoneAssistantView() {
 
   return (
     <main
+      ref={viewRef}
       className="phone-assistant"
       data-themed={theme ? "true" : undefined}
       style={themeVars(theme)}
     >
+      {/* El fondo de la tablet (puntos y partículas) va aquí dentro para tomar el color del tema */}
       <div className="theme-backdrop" aria-hidden="true" />
+      <div className="bg-grid" aria-hidden="true" />
+      <ParticlesBackground colors={particleColors(theme)} />
       <ChatInterface
         chat={chat}
         variant="kiosk"
         layout="phone"
         channelName="Móvil"
         quickPrompts={quickPrompts}
+        keepQuickPrompts={Boolean(selectedSpace)}
         showcase={
           <PhoneShowcase
             product={product}

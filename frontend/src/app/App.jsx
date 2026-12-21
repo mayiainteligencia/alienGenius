@@ -64,8 +64,6 @@ function App() {
   if (isPhone) {
     return (
       <div className="app">
-        <div className="bg-orb bg-orb--top-left" />
-        <div className="bg-grid" />
         <PhoneAssistantView />
       </div>
     )

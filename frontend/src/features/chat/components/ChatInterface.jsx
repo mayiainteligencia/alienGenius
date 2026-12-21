@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from "react"
 import { useChat, CHAT_STATES, VOICE_TURNS } from "../hooks/useChat"
 import { QUICK_QUESTIONS } from "../../../constants/quickQuestions"
 import { PRODUCT_THEMES } from "../../../data/productThemes"
+import { isThemedReply } from "../../../utils/productTheme"
 import alienGenius from "../../../assets/alienGenius.png"
 import alienAvatar from "../../../assets/alienAvatar.png"
 import caraSaludo from "../../../assets/caraSaludo.mp4"
@@ -53,13 +54,13 @@ const renderFormattedText = (text = "") =>
 const toQuickPrompt = (q) => (typeof q === "string" ? { label: q, prompt: q } : q)
 
 // Ficha ligera y minimalista: foto real de la botella Pinol + tip/dosis corta
-const MinimalProductCard = ({ product, recipeSummary, safetyAlert }) => {
+const MinimalProductCard = ({ product, recipeSummary, safetyAlert, lit }) => {
   const [imgFailed, setImgFailed] = useState(false)
   if (!product) return null
   // Cada ficha lleva el color de su producto, aunque después se hable de otro.
-  // Brilla con ese color, salvo junto a una alerta: una alerta no se festeja con colores.
+  // Brilla (`lit`) solo cuando su respuesta también pinta la página (isThemedReply):
+  // no junto a una alerta, la invitación a dar más detalle o un tema delicado
   const theme = PRODUCT_THEMES[product.id]
-  const lit = Boolean(theme && !safetyAlert)
 
   return (
     <div
@@ -107,6 +108,9 @@ export default function ChatInterface({
   layout = "default", // 'default' | 'phone'
   showcase = null,
   quickPrompts = QUICK_QUESTIONS,
+  // Las sugerencias se ocultan con el primer mensaje; `keepQuickPrompts` las deja, p. ej.
+  // cuando son los tips de un espacio que la persona acaba de elegir
+  keepQuickPrompts = false,
   channelName = "Exhibidor Pinol",
   showHeader = true,
 }) {
@@ -138,6 +142,8 @@ export default function ChatInterface({
   // Robot grande en reposo; se encoge con la primera interacción y así se queda hasta el
   // reinicio, que vuelve a montar este componente
   const engaged = inputTouched || typing || messages.length > 1
+  const conversationStarted = messages.some((m) => m.role === "user")
+  const showQuickPrompts = quickPrompts?.length > 0 && (!conversationStarted || keepQuickPrompts)
 
   // Muestra el final de la charla o, si la última respuesta no cabe, su inicio.
   // También se ajusta mientras la caja crece al encogerse el robot.
@@ -297,6 +303,7 @@ export default function ChatInterface({
                     product={msg.recommendedProduct}
                     recipeSummary={msg.recipeSummary}
                     safetyAlert={msg.safetyAlert}
+                    lit={isThemedReply(msg)}
                   />
                 )}
               </div>
@@ -314,7 +321,7 @@ export default function ChatInterface({
           )}
         </div>
 
-        {quickPrompts?.length > 0 && (
+        {showQuickPrompts && (
           <div className="chat-quick">
             {quickPrompts.map(toQuickPrompt).map((q) => (
               <button

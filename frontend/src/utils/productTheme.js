@@ -5,12 +5,19 @@ import { PRODUCT_THEMES } from "../data/productThemes.js"
 // («hola»), un tema delicado o lo que sigue a una crisis (`subdued`) y el saludo inicial
 // devuelven null, y la página vuelve a su verde de siempre:
 // una alerta no se festeja con colores.
+// La misma regla decide si una respuesta pinta la página y si su ficha brilla
+export const isThemedReply = (msg) =>
+  msg?.role === "bot" &&
+  !msg.safetyAlert &&
+  !msg.isFallback &&
+  !msg.subdued &&
+  Boolean(msg.recommendedProduct && PRODUCT_THEMES[msg.recommendedProduct.id])
+
 export const activeProductFromMessages = (messages = []) => {
   for (let i = messages.length - 1; i >= 0; i -= 1) {
     const msg = messages[i]
     if (msg.role !== "bot") continue
-    if (msg.safetyAlert || msg.isFallback || msg.subdued || !msg.recommendedProduct) return null
-    return PRODUCT_THEMES[msg.recommendedProduct.id] ? msg.recommendedProduct : null
+    return isThemedReply(msg) ? msg.recommendedProduct : null
   }
   return null
 }

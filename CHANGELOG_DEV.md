@@ -4,6 +4,23 @@
 
 ---
 
+## 2026-12-21 · Resplandor en los contenedores, sugerencias solo al inicio y teclado en el teléfono (rama: `pin1000`)
+
+- **Entregado:**
+  - Con un producto, el contenedor del mosaico, la caja del chat y la cabecera del robot brillan con el color de la familia, igual que la ficha del producto. La ficha ya no lleva la franja gruesa de la izquierda. El azulejo activo ya no tiene halo ni borde.
+  - La ficha brilla solo si su respuesta también pinta la página (`isThemedReply` en `utils/productTheme.js`): antes también brillaba en la invitación a dar más detalle («hola»).
+  - Las sugerencias de conversación se ocultan con el primer mensaje, en la tablet y en el teléfono. En el teléfono, si después se elige un espacio en la tira, sí aparecen sus tips.
+  - El teléfono tiene los puntos y las partículas del fondo, con el color del producto. Casi no se ven al conversar, porque el chat ocupa la pantalla.
+  - Teléfono y teclado: la vista toma el alto que deja el teclado y la página vuelve arriba al abrirlo o cerrarlo; antes quedaba recorrida hacia arriba (`hooks/useKeyboardViewport.js`, `interactive-widget=resizes-content` en `index.html`). Mientras se escribe, la franja del producto o la tira de espacios se ocultan para dar espacio al chat. Se quitó el alto mínimo de 480 px de esa vista.
+- **Verificación:** `npm test` (330 de 330) y `npm run build` sin errores. Capturas en Chromium a 1280 × 800 y 390 × 844; el teclado se simuló achicando la ventana. El desarrollador lo probó en su teléfono por Wi-Fi: la página ya no queda recorrida al cerrar el teclado.
+- **Por qué:** el resplandor por azulejo se veía recargado; las sugerencias estorban una vez empezada la conversación; en el teléfono, el teclado dejaba la página fuera de lugar.
+- **Pendientes:**
+  - [ ] Bloquear la rotación en el teléfono. Una página no puede hacerlo en el navegador (`screen.orientation.lock()` solo funciona en pantalla completa o instalada en Android; Safari en iPhone no lo permite). Opciones: aviso «Gira tu teléfono» en horizontal, manifiesto con `orientation: portrait` al instalarla en Android, o girar el contenido con CSS (incómodo con el teclado).
+  - [ ] Decidir si la caja del chat en el teléfono se vuelve semitransparente para que se vean los puntos del fondo.
+  - [ ] Probar el teclado y la tarjeta oculta en iPhone y en Android; solo se probó en un teléfono.
+
+---
+
 ## 2026-12-21 · Fondo original teñido por familia y ficha con resplandor (rama: `pin1000`)
 
 - **Entregado:** al hablar de un producto, el fondo ya no se vuelve un bloque de color: sigue blanco, con sus orbes, puntos y partículas, que cambian al color de la familia con una transición de 0.8 s, y un velo tenue arriba. Cada tema tiene un `glow` (color vivo para luz sobre blanco; en Fragancias Finas es el dorado). La ficha del producto en el chat brilla con su color al aparecer, excepto si trae una alerta, y el azulejo activo del mosaico tiene un halo del color. Se quitaron las placas blancas de los logos y el texto claro sobre color, que ya no hacen falta. La franja del producto en el teléfono sigue siendo de color sólido.

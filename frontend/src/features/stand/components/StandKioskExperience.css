@@ -272,6 +272,7 @@
   background: #E9EDEA;
   border-radius: 10px;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: background-color 0.8s ease, box-shadow 0.8s ease;
 }
 
 .space-photo-card {
@@ -293,11 +294,18 @@
 }
 
 .space-photo-card--active {
-  /* Borde y halo del color del producto del que se habla; sin producto, dorado */
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+/* SOMBRA ILUMINADA DEL MOSAICO: con un producto, todo el contenedor brilla con el color
+   de la familia, como la ficha del producto en el chat (ChatInterface.css) */
+[data-themed] .spaces-photo-grid {
+  background: color-mix(in srgb, var(--theme-glow) 10%, #E9EDEA);
   box-shadow:
-    inset 0 0 0 2px var(--theme-accent, rgba(245, 183, 0, 0.9)),
-    0 0 22px -2px color-mix(in srgb, var(--theme-glow, #F5B700) 60%, transparent),
-    0 6px 16px rgba(0, 0, 0, 0.12);
+    inset 0 1px 2px rgba(0, 0, 0, 0.06),
+    0 0 0 1px color-mix(in srgb, var(--theme-glow) 35%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--theme-glow) 20%, transparent),
+    0 14px 40px -10px color-mix(in srgb, var(--theme-glow) 55%, transparent);
 }
 
 .space-photo-card__img {

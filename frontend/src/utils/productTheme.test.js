@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { PINOL_PRODUCTS } from "../data/pinolCatalog.js"
 import { PRODUCT_THEMES } from "../data/productThemes.js"
-import { contrastRatio, mixHex, particleColors, themeFromMessages, themeVars, themeWash } from "./productTheme.js"
+import { contrastRatio, isThemedReply, mixHex, particleColors, themeFromMessages, themeVars, themeWash } from "./productTheme.js"
 
 const bot = (extra = {}) => ({ role: "bot", text: "…", ...extra })
 const user = { role: "user", text: "…" }
@@ -88,4 +88,13 @@ test("sin tema las partículas quedan verdes; con tema toman su color", () => {
   const theme = themeFromMessages([bot({ recommendedProduct: PINOL_PRODUCTS["pinol-vidrios"] })])
   assert.equal(particleColors(theme)[0], PRODUCT_THEMES["pinol-vidrios"].glow)
   assert.equal(themeVars(theme)["--theme-wash"], themeWash(theme))
+})
+
+test("la ficha brilla solo si su respuesta pinta la página", () => {
+  const product = PINOL_PRODUCTS["pinol-cocina"]
+  assert.equal(isThemedReply(bot({ recommendedProduct: product })), true)
+  assert.equal(isThemedReply(bot({ recommendedProduct: product, safetyAlert: "No mezclar" })), false)
+  assert.equal(isThemedReply(bot({ recommendedProduct: product, isFallback: true })), false)
+  assert.equal(isThemedReply(bot({ recommendedProduct: product, subdued: true })), false)
+  assert.equal(isThemedReply(bot()), false)
 })
