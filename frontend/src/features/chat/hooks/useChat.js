@@ -90,16 +90,17 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
           ...result,
         })
 
-        const spokenClean = result.reply.replace(/\*\*/g, "").replace(/\*/g, "")
-        speak(spokenClean, () => {
-          if (voiceModeRef.current && session === sessionRef.current) {
-            setVoiceTurn(VOICE_TURNS.USER)
-            setChatState(CHAT_STATES.IDLE)
-            listenAfter(380)
-          }
-        })
-
-        if (!voiceModeRef.current) {
+        // Solo se lee en voz alta si la persona entró por el botón de voz
+        if (voiceModeRef.current) {
+          const spokenClean = result.reply.replace(/\*\*/g, "").replace(/\*/g, "")
+          speak(spokenClean, () => {
+            if (voiceModeRef.current && session === sessionRef.current) {
+              setVoiceTurn(VOICE_TURNS.USER)
+              setChatState(CHAT_STATES.IDLE)
+              listenAfter(380)
+            }
+          })
+        } else {
           setTimeout(() => {
             if (session === sessionRef.current) setChatState(CHAT_STATES.IDLE)
           }, 2600)

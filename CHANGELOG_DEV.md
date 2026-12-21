@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-21 · La voz solo responde en modo voz (rama: `pin1000`)
+
+- **Entregado:** el asistente lee sus respuestas en voz alta solo si la persona entró con el botón de voz. Las preguntas escritas o los botones de sugerencias responden en silencio (`useChat.js`).
+- **Verificación:** `npm test` (325 de 325) y `npm run build` sin errores. No se probó con voz real en la tablet.
+- **Por qué:** en el exhibidor, cada respuesta por texto sonaba aunque nadie hubiera pedido voz.
+
+---
+
 ## 2026-12-21 · El robot como ícono de las respuestas y cabecera blanca en la tablet (rama: `pin1000`)
 
 - **Entregado:** el ícono genérico del asistente en la conversación ahora es el robot, en un círculo blanco (`assets/alienAvatar.png`, un cuadro del video de saludo). En el teléfono se quitó la barra de color con el nombre y el robot: al conversar, el robot grande se recoge y el ícono de «escribiendo» o de la última respuesta se anima con el video del estado (pensando, trabajando, listo); los anteriores quedan fijos para no reproducir varios videos a la vez. En la tablet, al conversar, la cabecera (robot, logo y subtítulo) va en un contenedor blanco como la caja del chat, en lugar del círculo y la placa sueltos sobre el color.
