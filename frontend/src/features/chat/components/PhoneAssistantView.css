@@ -12,6 +12,13 @@
    usa ese espacio (data-keyboard lo pone hooks/useKeyboardViewport.js) */
 .phone-assistant[data-keyboard] .chat-showcase { display: none; }
 
+/* El cuadro del chat deja ver las partículas animadas del fondo; solo en el teléfono.
+   Sin desenfoque: con él las partículas se borraban */
+.phone-assistant .chat-box {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: none;
+}
+
 /* En pantallas chicas App.css oculta los puntos; en esta vista sí van, con el color del tema */
 .phone-assistant .bg-grid { display: block; }
 

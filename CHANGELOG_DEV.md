@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-21 · Teléfono: franja del producto con resplandor y chat semitransparente (rama: `pin1000`)
+
+- **Entregado:**
+  - La franja del producto de arriba brilla con el color de la familia, como la caja del chat (`PhoneShowcase.css`).
+  - En el teléfono, la caja del chat es blanca al 70 % y sin desenfoque: las partículas animadas del fondo se ven levemente detrás del chat (`PhoneAssistantView.css`). En la tablet no cambia.
+- **Verificación:** `npm run build` sin errores. Captura en Chromium a 390 × 844 con Pinol Cocina: la franja brilla en naranja, las partículas se ven a través del chat y el texto sigue legible.
+- **Por qué:** el desarrollador quería que la franja brillara igual que los demás contenedores, y ver levemente las partículas animadas detrás del chat. Con el desenfoque de antes (20 px) no se alcanzaban a ver.
+
+---
+
 ## 2026-12-21 · Resplandor en los contenedores, sugerencias solo al inicio y teclado en el teléfono (rama: `pin1000`)
 
 - **Entregado:**
@@ -16,7 +26,7 @@
 - **Por qué:** el resplandor por azulejo se veía recargado; las sugerencias estorban una vez empezada la conversación; en el teléfono, el teclado dejaba la página fuera de lugar.
 - **Pendientes:**
   - [ ] Bloquear la rotación en el teléfono. Una página no puede hacerlo en el navegador (`screen.orientation.lock()` solo funciona en pantalla completa o instalada en Android; Safari en iPhone no lo permite). Opciones: aviso «Gira tu teléfono» en horizontal, manifiesto con `orientation: portrait` al instalarla en Android, o girar el contenido con CSS (incómodo con el teclado).
-  - [ ] Decidir si la caja del chat en el teléfono se vuelve semitransparente para que se vean los puntos del fondo.
+  - [x] Decidir si la caja del chat en el teléfono se vuelve semitransparente para que se vean los puntos del fondo (hecho en la entrada de arriba, para las partículas animadas).
   - [ ] Probar el teclado y la tarjeta oculta en iPhone y en Android; solo se probó en un teléfono.
 
 ---

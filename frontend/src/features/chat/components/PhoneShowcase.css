@@ -85,6 +85,14 @@
   animation: bandIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* Resplandor del color de la familia, igual que el chat y la ficha del producto */
+[data-themed] .product-band {
+  border-color: color-mix(in srgb, var(--theme-glow) 45%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--theme-glow) 20%, transparent),
+    0 14px 40px -10px color-mix(in srgb, var(--theme-glow) 70%, transparent);
+}
+
 @keyframes bandIn {
   from { opacity: 0; transform: translateX(24px); }
   to { opacity: 1; transform: translateX(0); }
