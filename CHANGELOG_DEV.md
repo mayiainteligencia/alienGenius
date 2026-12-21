@@ -4,6 +4,42 @@
 
 ---
 
+## 2026-12-21 · Color por producto, tono amable y nueva vista de teléfono (rama: `pin1000`)
+
+- **Entregado:**
+  - La página y los botones toman el color del producto recomendado, como en la página de la marca: naranja para Cocina, azul para Vidrios, negro y dorado para Fragancias Finas, etc. (`data/productThemes.js`, `utils/productTheme.js`). Una alerta de seguridad, la invitación a dar más detalle o el reinicio regresan al verde.
+  - Las respuestas abren reaccionando a lo que contó la persona («¡Qué gusto que tengas un perrito!»), recomiendan con «te recomiendo» y cierran con una frase ligera del producto (`replyTone.js`). Las alertas de seguridad siguen igual, sin bromas.
+  - Una respuesta corta que completa la anterior («es de madera» tras «ensucié mi mesa con salsa») se entiende junto con ella.
+  - Nueva regla: mesa de madera → Pinol El Original.
+  - Teléfono: al conversar, el robot pasa a una barra arriba; su lugar lo ocupa una tira de espacios que se desliza sola (al tocar uno, las sugerencias muestran sus tips) y, con la primera recomendación, una franja del producto con su botella (`PhoneShowcase.jsx`).
+  - El botón de voz conserva su ícono, pero toma el color del producto y tiene un anillo que late.
+  - Cada tarjeta de tip y cada ficha de producto del chat llevan el color de su propio producto. El robot va en un círculo blanco para que su video no se vea como recuadro sobre el color.
+  - `.gitignore` en la raíz con `*.xlsx` y `*.xls`: los archivos del cliente quedan fuera del repo.
+  - Correcciones de la revisión adversarial:
+    - Nuevas frases de autolesión («quiero dormir y no despertar», «quisiera desaparecer») y nueva alerta de fuego, humo o gas (`safetyRules.js`). Antes, «se incendió la grasa de la estufa» recomendaba aplicar Pinol Cocina.
+    - Después de una autolesión o una emergencia, las respuestas siguientes no llevan tono alegre ni color y recuerdan a dónde llamar. Si la pregunta nueva junto con la anterior describe un riesgo, se repite la alerta.
+    - Temas delicados que las alertas no cubren (mascota enferma o muerta, sangre, alguien herido) se responden sin apertura, cierre ni color.
+    - «Hola», «gracias» y otras cortesías ya no repiten la recomendación anterior (podían venir del siguiente visitante).
+    - La apertura debe corresponder al producto recomendado; «automática» ya no se toma como auto; «con agua» después de una pregunta de dosis da la dosis.
+    - Los tips de puertas y de sillas de patio recomendaban el jabón de ropa en lugar de El Original, como dice su tarjeta. Una prueba ahora revisa los 26 tips.
+    - La tira de espacios del teléfono se queda quieta después de elegir un espacio.
+- **Decisiones rápidas:**
+  - Los colores de la marca se oscurecieron un poco donde el texto no alcanzaba un contraste de 4.5:1; una prueba lo revisa.
+  - La variación de frases sale de un hash de la pregunta, no del azar, para que las pruebas sean repetibles.
+  - Los decorados que entran desde los bordes (cocos, naranjas, flores detrás de la botella) quedan para después.
+- **Verificado con:**
+  - `npm test` (325 de 325; 27 nuevas en `pinolAdvisorEngine.test.js`, `productTheme.test.js` y `safetyRules.test.js`) y `npm run build` sin errores.
+  - Revisión adversarial con el subagente `mayia-revisor-adversarial` (cambio R2 de unas 300 líneas): 2 hallazgos bloqueantes y 2 importantes, todos corregidos y con prueba. El recorrido en el navegador se hizo antes de estas correcciones, que no tocan la presentación salvo la pausa de la tira.
+  - Recorrido en Chromium sin errores de página: tablet 1280 × 800 (fondo naranja con grasa, verde con El Original, neutro con la alerta de mezcla; tarjetas de tips), teléfono 390 × 844 (barra, tira, chips de Cocina, franja de El Original y de Fragancias) y vista del QR. Falta probar en un teléfono real y esperar el reinicio con color activo.
+- **Pendientes:**
+  - [ ] La marca debe validar las frases de apertura y cierre, la regla de mesa de madera y el texto de la alerta de fuego o gas.
+  - [ ] Las palabras de temas delicados son una lista fija: probar con frases reales de visitantes, igual que las alertas.
+  - [ ] En el teléfono, la tira de espacios no regresa después de la primera recomendación (solo con una alerta o una pregunta sin pistas).
+  - [ ] Decorados PNG que entran desde los bordes, con y sin desenfoque, y flores detrás de la botella.
+  - [ ] Ampliar los usos con el archivo de productos que mandó el cliente (guardado fuera del repo).
+
+---
+
 ## 2026-12-21 · El mosaico se mueve también durante la sesión (rama: `pin1000`)
 
 - **Entregado:**

@@ -10,10 +10,12 @@ Maqueta web para una tablet en un exhibidor de tienda. El visitante toca un espa
 |---|---|---|
 | Mosaico de 11 espacios con sus tips | Datos de muestra | `frontend/src/data/pinolCatalog.js`; textos, dosis y números de uso sin validar por la marca |
 | Movimiento del mosaico | Real | Cada 25 segundos dos parejas de azulejos cambian de lugar, también mientras alguien usa la pantalla; no se mueve si el dispositivo pide reducir animaciones (`frontend/src/utils/tileRotation.js`) |
-| Asistente por texto | Real, con reglas fijas y sin IA | `pinolAdvisorEngine.js`: busca palabras clave y devuelve respuestas escritas a mano |
+| Asistente por texto | Real, con reglas fijas y sin IA | `pinolAdvisorEngine.js`: busca palabras clave y devuelve respuestas escritas a mano. Si la pregunta nueva solo completa la anterior («es de madera»), las une |
+| Tono de las respuestas | Real; frases sin validar por la marca | `replyTone.js`: abre reaccionando a lo que contó la persona («¡Qué gusto que tengas un perrito!») y cierra con una frase ligera del producto. Siempre la misma respuesta para la misma pregunta. Las alertas de seguridad no lo usan |
+| Color por producto | Real | La página y los botones toman el color del producto recomendado (`data/productThemes.js`, `utils/productTheme.js`); una alerta, la invitación a dar más detalle o el reinicio regresan al verde |
 | Alertas de seguridad | Reales, con reglas fijas; textos sin validar por la marca | `safetyRules.js`, se evalúa antes que cualquier recomendación |
 | Modo voz (`es-MX`) | Real; depende del navegador | Web Speech API |
-| Vista de teléfono | Real | La misma dirección, en tamaño de teléfono, muestra solo el asistente |
+| Vista de teléfono | Real | La misma dirección, en tamaño de teléfono, muestra solo el asistente. Al conversar, el robot pasa a una barra arriba y su lugar lo ocupa una tira de espacios que se desliza sola; con la primera recomendación, una franja del producto (`PhoneShowcase.jsx`) |
 | Código QR y vista móvil | Real | El QR se genera en el navegador y abre `?modo=movil&uso=<id>` en la misma dirección |
 | Reinicio por inactividad | Real | `sessionTimer.js` y `useCampaignState.js` |
 | Backend con Gemini | Existe, pero **el frontend no lo llama** | `backend/` |
@@ -38,10 +40,13 @@ Cada mensaje pasa primero por `frontend/src/features/chat/services/safetyRules.j
 
 1. **Autolesión:** da el teléfono de la Línea de la Vida y el 911.
 2. **Emergencia** (ingestión, inhalación, contacto): remite al 911 y a la etiqueta, sin recomendar productos.
-3. **Mezcla** con cloro, amoniaco, ácidos u otros limpiadores: advierte y da la dosis solo con agua.
-4. **Uso indebido** en alimentos, agua para beber, personas o animales: advierte.
+3. **Fuego, humo o gas:** pide no aplicar ningún producto, ventilar, salir y llamar al 911.
+4. **Mezcla** con cloro, amoniaco, ácidos u otros limpiadores: advierte y da la dosis solo con agua.
+5. **Uso indebido** en alimentos, agua para beber, personas o animales: advierte.
 
-Además, si un mensaje menciona a una persona o un animal junto con Pinol y no habla de limpiar, también advierte. En modo voz, la alerta aparece escrita. El chat ya no muestra un aviso fijo de seguridad; antes de producción hay que definir esa leyenda (ver pendientes de `CHANGELOG_DEV.md`). Ante la duda, las reglas alertan. Para corregir una frase, primero agrégala a `safetyRules.test.js`.
+Además, si un mensaje menciona a una persona o un animal junto con Pinol y no habla de limpiar, también advierte.
+
+El tono amable (`replyTone.js`) nunca se aplica a una alerta. Tampoco a temas delicados que las reglas no cubren (una mascota enferma, alguien herido, sangre). Después de una autolesión o una emergencia, las respuestas siguientes recuerdan a dónde llamar, sin bromas ni color, y si la pregunta nueva junto con la anterior describe un riesgo se repite la alerta. Las cortesías como «hola» o «gracias» no se unen con la pregunta anterior, porque pueden venir del siguiente visitante. En modo voz, la alerta aparece escrita. El chat ya no muestra un aviso fijo de seguridad; antes de producción hay que definir esa leyenda (ver pendientes de `CHANGELOG_DEV.md`). Ante la duda, las reglas alertan. Para corregir una frase, primero agrégala a `safetyRules.test.js`.
 
 ## Cómo correrlo y verificarlo
 
@@ -57,10 +62,14 @@ frontend/                      React 18 + Vite 5 (JavaScript)
   src/utils/sessionTimer.js    Regla de los 2 minutos, con pruebas
   src/utils/qrEncoder.js       Generador del QR
   src/utils/tileRotation.js    Intercambio de azulejos del mosaico, con pruebas
+  src/utils/productTheme.js    Color del producto del que se habla, con pruebas
   src/data/pinolCatalog.js     Productos, espacios y tips
+  src/data/productThemes.js    Colores de cada producto
   src/features/stand/          Pantalla del exhibidor y vista móvil
                                (hooks/useTileRotation.js mueve el mosaico)
   src/features/chat/           Chat, voz, reglas de seguridad y recomendaciones
+                               (services/replyTone.js da el tono; components/PhoneShowcase.jsx
+                               es la tira de espacios y la franja del teléfono)
 backend/                       Node + Express + Gemini (sin conectar)
   src/app.js                   Servidor, GET /health
   src/routes/chatRoutes.js     POST /api/chat/message
@@ -70,10 +79,11 @@ backend/                       Node + Express + Gemini (sin conectar)
 
 1. **Las alertas dependen de palabras clave y no pueden cubrir todas las formas de decir algo.** En una muestra de frases nuevas (2026-12-17) alertaron en 21 de 25 riesgos, y de más en 1 de 25 preguntas normales; las 4 omitidas ya se corrigieron, pero habrá otras. Antes de usarse con público, la marca debe validar los textos y hay que probar con frases reales de visitantes.
 2. El backend con Gemini no usa estas reglas. Si se conecta, deben evaluarse antes de llamar al modelo.
-3. Las recomendaciones de producto no tienen pruebas; solo las alertas, el reinicio y el intercambio del mosaico.
+3. Las recomendaciones tienen pruebas solo de los casos de ejemplo (`pinolAdvisorEngine.test.js`): el tono, el contexto de la pregunta anterior y que las alertas no lleven frases ligeras. Las demás reglas de palabras clave no.
 4. La app necesita internet para las fuentes de Google y, según el navegador, para reconocer la voz. No hay modo sin conexión.
 5. `StandKioskExperience.css` conserva estilos `.attract-*` de una pantalla de reposo que ya no existe.
 6. `frontend/src/assets/alienGenius.png` tiene una errata en el subtítulo del logo, y `alienLogo.png` pesa 5 MB aunque solo se usa como ícono de la pestaña.
 7. El mosaico se mueve aunque alguien lo esté usando, así que un azulejo puede cambiar de lugar justo cuando alguien va a tocarlo. Hay que decidirlo antes del piloto (ver pendientes de `CHANGELOG_DEV.md`).
+8. Los decorados que en pinol.com.mx entran desde los bordes (cocos, naranjas, flores) aún no existen: hoy solo cambian los colores.
 
 La bitácora de cambios está en [CHANGELOG_DEV.md](CHANGELOG_DEV.md).
