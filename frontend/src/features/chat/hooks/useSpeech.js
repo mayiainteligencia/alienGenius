@@ -7,6 +7,7 @@ export const useSpeech = ({ onResult }) => {
   const recognitionRef = useRef(null)
   // Identifica la última lectura: una cancelada no debe sonar cuando terminen de cargar las voces
   const speechIdRef = useRef(0)
+  const audioRef = useRef(null)
 
   const startListening = useCallback(() => {
     if (!SpeechRecognition) return
@@ -34,15 +35,11 @@ export const useSpeech = ({ onResult }) => {
     setListening(false)
   }, [])
 
-  const speak = useCallback((text, onEnd) => {
+  const speakBrowser = useCallback((clean, speechId, onEnd) => {
     if (!window.speechSynthesis) {
       onEnd?.()
       return
     }
-    window.speechSynthesis.cancel()
-    const speechId = ++speechIdRef.current
-
-    const clean = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, "").trim()
     const utterance = new SpeechSynthesisUtterance(clean)
     utterance.lang = "es-MX"
     utterance.rate = 1.25
@@ -65,8 +62,38 @@ export const useSpeech = ({ onResult }) => {
     }
   }, [])
 
+  // Voz de ElevenLabs vía el backend; si falla (sin backend, sin llave, sin red) cae a la voz del navegador
+  const speak = useCallback((text, onEnd) => {
+    window.speechSynthesis?.cancel()
+    audioRef.current?.pause()
+    const speechId = ++speechIdRef.current
+    const clean = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, "").trim()
+
+    fetch(`${import.meta.env.VITE_API_URL || ""}/api/tts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: clean }),
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(r.status)
+        return r.blob()
+      })
+      .then((blob) => {
+        if (speechId !== speechIdRef.current) return
+        const audio = new Audio(URL.createObjectURL(blob))
+        audioRef.current = audio
+        audio.onended = () => onEnd?.()
+        audio.onerror = () => speakBrowser(clean, speechId, onEnd)
+        return audio.play().catch(() => speakBrowser(clean, speechId, onEnd))
+      })
+      .catch(() => {
+        if (speechId === speechIdRef.current) speakBrowser(clean, speechId, onEnd)
+      })
+  }, [speakBrowser])
+
   const cancelSpeak = useCallback(() => {
     speechIdRef.current += 1
+    audioRef.current?.pause()
     window.speechSynthesis?.cancel()
   }, [])
 
