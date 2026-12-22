@@ -4,6 +4,26 @@
 
 ---
 
+## 2026-12-22 · Voz de ElevenLabs y botón de bocina (rama: `pin1000`)
+
+- **Entregado:**
+  - Las respuestas habladas usan la voz de ElevenLabs. El backend tiene la ruta nueva `POST /api/tts` (`ttsRoutes.js`) y es el único que conoce la llave. Si falla, lee la voz del navegador (`useSpeech.js`).
+  - Botón de bocina a la izquierda del campo de texto: encendido, también se leen las respuestas a preguntas escritas. Empieza apagado y se apaga con el reinicio (`useChat.js`, `ChatInterface.jsx`).
+  - En desarrollo, Vite pasa `/api` al backend (`vite.config.js`). Variables nuevas: `ELEVENLABS_API_KEY` y `ELEVENLABS_VOICE_ID` en el backend, y `VITE_API_URL` (opcional) en el frontend.
+  - `README.md` y `COMO_CORRER.md` al día con estos cambios.
+- **Verificación (al documentar, después del cambio):**
+  - `npm test` (330 de 330; ninguna cubre la voz) y `npm run build` sin errores.
+  - Backend sin una llave real: `/health` responde, `/api/tts` da 500 si falta la llave y 400 si el texto está vacío.
+  - Chromium a 1280 × 800 y 390 × 844 con `/api/tts` simulado: con la bocina apagada no se pide audio; encendida, se pide una vez y se reproduce; con error 500, lee la voz del navegador.
+  - No se probó con una llave real de ElevenLabs, ni la conversación con micrófono, ni en la tablet o un teléfono.
+- **Pendientes:**
+  - [ ] Limitar el uso de `/api/tts` antes de publicar el backend: hoy cualquiera que conozca la dirección puede gastar los créditos.
+  - [ ] Corregir la lectura doble cuando `/api/tts` responde 200 sin audio (se reprodujo en Chromium).
+  - [ ] Poner tiempo límite a la petición de voz y liberar cada audio al terminar.
+  - [ ] Probar con llave real en la tablet y en iPhone, que puede bloquear el audio que no empieza justo al tocar.
+
+---
+
 ## 2026-12-21 · Teléfono: franja del producto con resplandor y chat semitransparente (rama: `pin1000`)
 
 - **Entregado:**
