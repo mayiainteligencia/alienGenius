@@ -481,6 +481,17 @@
   box-shadow: 0 8px 22px color-mix(in srgb, var(--theme-accent, #0B5D33) 48%, transparent);
 }
 
+.chat-speak-btn {
+  background: transparent;
+  color: var(--text-muted, #5B6B63);
+  box-shadow: none;
+}
+
+.chat-speak-btn--on {
+  background: var(--theme-accent, var(--pinol-forest));
+  color: var(--theme-on-accent, #FFFFFF);
+}
+
 /* VOICE OVERLAY */
 .voice-overlay {
   position: fixed;

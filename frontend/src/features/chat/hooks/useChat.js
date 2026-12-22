@@ -25,6 +25,9 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
   const [chatState, setChatState] = useState(CHAT_STATES.IDLE)
   const [voiceMode, setVoiceMode] = useState(false)
   const [voiceTurn, setVoiceTurn] = useState(VOICE_TURNS.USER)
+  // Botón de bocina: las respuestas se leen en voz alta aunque la pregunta sea escrita
+  const [speakReplies, setSpeakReplies] = useState(false)
+  const speakRepliesRef = useRef(false)
 
   const sendMessageRef = useRef(null)
   const voiceModeRef = useRef(false)
@@ -100,6 +103,11 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
               listenAfter(380)
             }
           })
+        } else if (speakRepliesRef.current) {
+          const spokenClean = result.reply.replace(/\*\*/g, "").replace(/\*/g, "")
+          speak(spokenClean, () => {
+            if (session === sessionRef.current) setChatState(CHAT_STATES.IDLE)
+          })
         } else {
           setTimeout(() => {
             if (session === sessionRef.current) setChatState(CHAT_STATES.IDLE)
@@ -133,6 +141,13 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
     listenAfter(480)
   }, [listenAfter])
 
+  const toggleSpeakReplies = useCallback(() => {
+    const next = !speakRepliesRef.current
+    speakRepliesRef.current = next
+    setSpeakReplies(next)
+    if (!next) cancelSpeak()
+  }, [cancelSpeak])
+
   const exitVoiceMode = useCallback(() => {
     voiceModeRef.current = false
     setVoiceMode(false)
@@ -145,6 +160,8 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
     sessionRef.current += 1
     lastQuestionRef.current = ""
     voiceModeRef.current = false
+    speakRepliesRef.current = false
+    setSpeakReplies(false)
     stopListening()
     cancelSpeak()
     setVoiceMode(false)
@@ -180,6 +197,8 @@ export const useChat = ({ onConsultation, defaultChannel = "Web Campaña", greet
     voiceTurn,
     enterVoiceMode,
     exitVoiceMode,
+    speakReplies,
+    toggleSpeakReplies,
     voiceSupported: supported,
   }
 }
